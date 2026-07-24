@@ -69,6 +69,15 @@ export class AppController {
     );
   }
 
+  @Get("analytics")
+  @Public()
+  analytics(@Res() res: Response) {
+    serveHtml(res,
+      path.join(process.cwd(), "analytics.html"),
+      path.join(process.cwd(), "public", "analytics.html"),
+    );
+  }
+
   @Get("health")
   @Public()
   health() {

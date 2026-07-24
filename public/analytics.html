@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Analytics Dashboard &mdash; ExamFlex SA</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A1124;--bg-deep:#050A16;--surface:#0F1A2E;--surface-elev:#142238;--cyan:#00E5FF;--orange:#FF9100;--white:#FFFFFF;--text-sec:#8B9DC3;--text-muted:#5A6B8A;--success:#00E676;--error:#FF5252;--warning:#FFD740;--border:rgba(0,229,255,0.2);--card-bg:rgba(14,27,61,0.6);--radius:16px;--font:'Montserrat',sans-serif}
+body{font-family:var(--font);background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.topbar h1{font-size:18px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(135deg,var(--cyan),#00B8D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .sub{color:var(--text-sec);font-size:13px}
+.topbar .nav-link{margin-left:auto;font-size:13px;color:var(--cyan);text-decoration:none;font-weight:600}
+.topbar .nav-link:hover{text-decoration:underline}
+.container{max-width:1400px;margin:0 auto;padding:20px 24px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center}
+.stat-card .value{font-size:28px;font-weight:800;color:var(--cyan);margin-bottom:4px}
+.stat-card .label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-card .sub{font-size:11px;color:var(--text-sec);margin-top:4px}
+.stat-card.accent-orange .value{color:var(--orange)}
+.stat-card.accent-green .value{color:var(--success)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.chart-card h3{font-size:14px;font-weight:700;margin-bottom:16px;color:var(--text-sec)}
+.chart-card .chart-wrap{position:relative;height:280px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;border-bottom:2px solid var(--border);color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text-sec)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-success{background:rgba(0,230,118,0.15);color:var(--success)}
+.badge-failed{background:rgba(255,82,82,0.15);color:var(--error)}
+.badge-running{background:rgba(255,215,64,0.15);color:var(--warning)}
+.btn-scrape{padding:8px 18px;border:none;border-radius:8px;background:var(--cyan);color:var(--bg);font-weight:700;font-size:12px;font-family:var(--font);cursor:pointer;transition:.2s}
+.btn-scrape:hover{filter:brightness(1.15)}
+.btn-scrape:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn-scrape-full{background:var(--warning);color:var(--bg)}
+.btn-scrape-full:hover{filter:brightness(1.1)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Analytics Dashboard</h1>
+  <span class="sub" id="last-updated">Loading...</span>
+  <a href="/" class="nav-link">&larr; Back to Home</a>
+</div>
+<div class="container">
+  <div class="stats-row" id="stat-cards">
+    <div class="stat-card"><div class="value" id="stat-total-papers">--</div><div class="label">Total Papers</div></div>
+    <div class="stat-card accent-orange"><div class="value" id="stat-downloads">--</div><div class="label">Total Downloads</div></div>
+    <div class="stat-card accent-green"><div class="value" id="stat-users">--</div><div class="label">Registered Students</div></div>
+    <div class="stat-card"><div class="value" id="stat-active">--</div><div class="label">Active Papers</div></div>
+    <div class="stat-card accent-orange"><div class="value" id="stat-downloads-30d">--</div><div class="label">Downloads (30d)</div></div>
+    <div class="stat-card"><div class="value" id="stat-scrapes">--</div><div class="label">Scrape Runs</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Papers by Year</h3>
+      <div class="chart-wrap"><canvas id="chart-years"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Download Trends (30 days)</h3>
+      <div class="chart-wrap"><canvas id="chart-downloads"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Student Registrations by Month</h3>
+      <div class="chart-wrap"><canvas id="chart-users"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Papers by Source</h3>
+      <div class="chart-wrap"><canvas id="chart-sources"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <h3>Papers by Province</h3>
+      <div class="chart-wrap"><canvas id="chart-provinces"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>AI Tutor Usage (30 days)</h3>
+      <div class="chart-wrap"><canvas id="chart-ai"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:24px">
+    <h3>Top Downloaded Papers</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Title</th><th>Subject</th><th>Year</th><th>Downloads</th></tr></thead><tbody id="top-papers-body"></tbody></table></div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <h3 style="margin:0">Recent Scrape Runs</h3>
+      <div style="display:flex;gap:8px">
+        <button onclick="triggerScrape('incremental')" class="btn-scrape" id="btn-incremental">Scrape New Papers</button>
+        <button onclick="triggerScrape('full')" class="btn-scrape btn-scrape-full" id="btn-full">Full Rescan</button>
+      </div>
+    </div>
+    <div id="scrape-status" style="display:none;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:13px"></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Status</th><th>Found</th><th>Added</th><th>Archived</th><th>Error</th></tr></thead><tbody id="scrape-runs-body"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+const C = document.getElementById.bind(document);
+
+async function loadAll() {
+  try {
+    const [dashRes, trendsRes, aiRes] = await Promise.all([
+      fetch('/papers/stats/dashboard'),
+      fetch('/papers/downloads/trends?days=30'),
+      fetch('/ai-stats/stats?days=30').catch(() => null),
+    ]);
+    const dash = await dashRes.json();
+    const trends = await trendsRes.json();
+    const ai = aiRes ? await aiRes.json() : null;
+
+    renderStatCards(dash);
+    renderYearChart(dash.papers.byYear);
+    renderDownloadChart(trends);
+    renderUserChart(dash.users.registrationsByMonth);
+    renderSourceChart(dash.papers.sources);
+    renderProvinceChart(dash.papers.provinces);
+    renderAiChart(ai);
+    renderTopPapers(dash.downloads.topPapers);
+    renderScrapeRuns(dash.scraper.recent);
+
+    document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    document.querySelector('.container').innerHTML = '<div style="text-align:center;padding:60px;color:var(--error)">Failed to load analytics: ' + e.message + '</div>';
+  }
+}
+
+function renderStatCards(dash) {
+  C('stat-total-papers').textContent = dash.papers.total;
+  C('stat-downloads').textContent = dash.downloads.total;
+  C('stat-users').textContent = dash.users.total;
+  C('stat-active').textContent = dash.papers.active;
+  C('stat-downloads-30d').textContent = dash.downloads.thisMonth;
+  C('stat-scrapes').textContent = dash.scraper.totalRuns;
+}
+
+let chartYears, chartDownloads, chartUsers, chartSources, chartProvinces, chartAi;
+
+function renderYearChart(byYear) {
+  const ctx = C('chart-years').getContext('2d');
+  if (chartYears) chartYears.destroy();
+  chartYears = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: byYear.map(y => y.year),
+      datasets: [{
+        label: 'Papers',
+        data: byYear.map(y => y.count),
+        backgroundColor: byYear.map((_, i) => i === byYear.length - 1 ? 'rgba(0,229,255,0.8)' : 'rgba(0,229,255,0.3)'),
+        borderColor: 'rgba(0,229,255,1)',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { color: '#5A6B8A', stepSize: 1 }, grid: { color: 'rgba(0,229,255,0.05)' } },
+        x: { ticks: { color: '#8B9DC3' }, grid: { display: false } } } }
+  });
+}
+
+function renderDownloadChart(trends) {
+  const ctx = C('chart-downloads').getContext('2d');
+  if (chartDownloads) chartDownloads.destroy();
+  chartDownloads = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: trends.map(t => t.date.slice(5)),
+      datasets: [{
+        label: 'Downloads',
+        data: trends.map(t => t.count),
+        borderColor: '#00E5FF',
+        backgroundColor: 'rgba(0,229,255,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 2,
+        pointHoverRadius: 5,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { color: '#5A6B8A', stepSize: 1 }, grid: { color: 'rgba(0,229,255,0.05)' } },
+        x: { ticks: { color: '#8B9DC3', maxTicksLimit: 15 }, grid: { display: false } } } }
+  });
+}
+
+function renderUserChart(regs) {
+  const ctx = C('chart-users').getContext('2d');
+  if (chartUsers) chartUsers.destroy();
+  chartUsers = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: regs.map(r => r.month),
+      datasets: [{
+        label: 'New Students',
+        data: regs.map(r => r.count),
+        backgroundColor: 'rgba(0,230,118,0.4)',
+        borderColor: '#00E676',
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { color: '#5A6B8A', stepSize: 1 }, grid: { color: 'rgba(0,230,118,0.05)' } },
+        x: { ticks: { color: '#8B9DC3' }, grid: { display: false } } } }
+  });
+}
+
+function renderSourceChart(sources) {
+  const ctx = C('chart-sources').getContext('2d');
+  if (chartSources) chartSources.destroy();
+  const colors = ['rgba(0,229,255,0.7)', 'rgba(255,145,0,0.7)', 'rgba(0,230,118,0.7)', 'rgba(255,82,82,0.7)'];
+  chartSources = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: sources.map(s => s.source),
+      datasets: [{
+        data: sources.map(s => s.count),
+        backgroundColor: sources.map((_, i) => colors[i % colors.length]),
+        borderWidth: 0,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#8B9DC3', padding: 12, font: { size: 11 } } } } }
+  });
+}
+
+function renderProvinceChart(provinces) {
+  const ctx = C('chart-provinces').getContext('2d');
+  if (chartProvinces) chartProvinces.destroy();
+  const colors = ['rgba(0,229,255,0.6)', 'rgba(255,145,0,0.6)', 'rgba(0,230,118,0.6)', 'rgba(255,215,64,0.6)', 'rgba(255,82,82,0.6)', 'rgba(156,39,176,0.6)'];
+  chartProvinces = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: provinces.slice(0, 8).map(p => p.province.replace(/ .*/, '')),
+      datasets: [{
+        label: 'Papers',
+        data: provinces.slice(0, 8).map(p => p.count),
+        backgroundColor: provinces.slice(0, 8).map((_, i) => colors[i % colors.length]),
+        borderRadius: 4,
+      }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true, ticks: { color: '#5A6B8A', stepSize: 1 }, grid: { color: 'rgba(0,229,255,0.05)' } },
+        y: { ticks: { color: '#8B9DC3', font: { size: 10 } }, grid: { display: false } } } }
+  });
+}
+
+function renderAiChart(ai) {
+  const ctx = C('chart-ai').getContext('2d');
+  if (chartAi) chartAi.destroy();
+  const data = ai ? [
+    { label: 'Total Queries', value: ai.totalQueries },
+    { label: 'Avg Response (ms)', value: ai.avgResponseTime || 0 },
+    { label: 'Tokens Used (k)', value: Math.round(ai.totalTokensUsed / 1000) },
+    { label: 'Success Rate %', value: ai.successRate },
+  ] : [{ label: 'No AI data', value: 0 }];
+  chartAi = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.label),
+      datasets: [{
+        data: data.map(d => d.value),
+        backgroundColor: ['rgba(0,229,255,0.5)', 'rgba(255,145,0,0.5)', 'rgba(156,39,176,0.5)', 'rgba(0,230,118,0.5)'],
+        borderColor: ['#00E5FF', '#FF9100', '#9C27B0', '#00E676'],
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { color: '#5A6B8A' }, grid: { color: 'rgba(0,229,255,0.05)' } },
+        x: { ticks: { color: '#8B9DC3', font: { size: 10 } }, grid: { display: false } } } }
+  });
+}
+
+function renderTopPapers(papers) {
+  const tbody = C('top-papers-body');
+  if (!papers || papers.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:30px">No download data yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = papers.map((p, i) =>
+    '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(p.title) + '</strong></td><td>' + esc(p.subjectCode) + '</td><td>' + p.year + '</td><td><strong style="color:var(--cyan)">' + p.downloadCount + '</strong></td></tr>'
+  ).join('');
+}
+
+function renderScrapeRuns(runs) {
+  const tbody = C('scrape-runs-body');
+  if (!runs || runs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px">No scrape runs yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = runs.map(r => {
+    const statusBadge = r.status === 'completed' ? 'badge-success' : r.status === 'failed' ? 'badge-failed' : 'badge-running';
+    return '<tr><td>' + new Date(r.startedAt).toLocaleString() + '</td>' +
+      '<td>' + r.type + '</td>' +
+      '<td><span class="badge ' + statusBadge + '">' + r.status + '</span></td>' +
+      '<td>' + r.found + '</td><td>' + r.added + '</td><td>' + (r.archived || 0) + '</td>' +
+      '<td style="color:var(--error);max-width:200px;overflow:hidden;text-overflow:ellipsis">' + (r.error ? esc(r.error) : '-') + '</td></tr>';
+  }).join('');
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+async function triggerScrape(type) {
+  const btn = document.getElementById(type === 'full' ? 'btn-full' : 'btn-incremental');
+  const status = document.getElementById('scrape-status');
+  btn.disabled = true;
+  btn.textContent = 'Scraping...';
+  status.style.display = 'block';
+  status.className = '';
+  status.style.background = 'rgba(255,215,64,0.1)';
+  status.style.border = '1px solid rgba(255,215,64,0.3)';
+  status.style.color = 'var(--warning)';
+  status.textContent = type === 'incremental' ? 'Scanning for new papers (2025-2026)... this may take a few minutes.' : 'Full rescan starting...';
+
+  try {
+    const res = await fetch('/examflex-scraper/run-' + (type === 'full' ? 'full' : 'incremental'), { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'running' || data.status === 'completed') {
+      status.style.background = 'rgba(0,230,118,0.1)';
+      status.style.border = '1px solid rgba(0,230,118,0.3)';
+      status.style.color = 'var(--success)';
+      status.textContent = type === 'incremental'
+        ? 'Found ' + data.papersFound + ' paper(s), added ' + data.papersAdded + ' new. Page will refresh shortly.'
+        : 'Full scrape complete: ' + data.papersFound + ' found, ' + data.papersAdded + ' added, ' + (data.papersArchived || 0) + ' archived.';
+      setTimeout(() => location.reload(), 3000);
+    } else {
+      status.style.background = 'rgba(255,82,82,0.1)';
+      status.style.border = '1px solid rgba(255,82,82,0.3)';
+      status.style.color = 'var(--error)';
+      status.textContent = data.message || 'Scrape failed';
+    }
+  } catch (e) {
+    status.style.background = 'rgba(255,82,82,0.1)';
+    status.style.border = '1px solid rgba(255,82,82,0.3)';
+    status.style.color = 'var(--error)';
+    status.textContent = 'Request failed: ' + e.message;
+  }
+  btn.disabled = false;
+  btn.textContent = type === 'full' ? 'Full Rescan' : 'Scrape New Papers';
+}
+
+loadAll();
+</script>
+</body>
+</html>

@@ -30,26 +30,69 @@ const PROVINCES: ProvinceConfig[] = [
   { code: "ecdoe", name: "Eastern Cape", baseUrl: "https://www.ecdoe.gov.za", paperPaths: ["/past-papers"] },
 ];
 
+// Specific subjects FIRST (ordered by specificity) so they match before generic language names.
+// Language patterns (English, Afrikaans, African languages) are at the END to avoid
+// misclassifying titles like "Automotive Paper 1 (Afrikaans)" as "Afrikaans".
 const SUBJECT_ALIASES: [RegExp, string][] = [
+  // --- Mathematics ---
   [/mathematics(?:\s+lit(?:eracy)?)?/i, "MATH"],
   [/math\b(?!.*lit)/i, "MATH"],
   [/mathematical\s+literacy/i, "ML"],
   [/maths?\s+lit/i, "ML"],
+
+  // --- Sciences ---
   [/physical\s+sciences?/i, "PHY"],
-  [/physics/i, "PHY"],
   [/life\s+sciences?/i, "LS"],
-  [/biology/i, "LS"],
-  [/accounting/i, "ACC"],
+  [/agricultur(?:al\s+)?sciences?/i, "AGR"],
+  [/marine\s+sciences?/i, "MAR"],
+
+  // --- Humanities ---
   [/business\s+studies/i, "BUS"],
+  [/accounting/i, "ACC"],
   [/economics/i, "ECO"],
   [/geography/i, "GEO"],
   [/history/i, "HIS"],
-  [/english/i, "ENG"],
-  [/afrikaans/i, "AFR"],
-  [/isizulu/i, "ZUL"],
-  [/zulu/i, "ZUL"],
-  [/isixhosa/i, "XHO"],
-  [/xhosa/i, "XHO"],
+  [/religion\s+studies/i, "REL"],
+  [/life\s+orientation/i, "LO"],
+
+  // --- Technology / Engineering specialisations (DBE uses specialisation names) ---
+  [/automotive/i, "AUTO"],
+  [/fitting\s+(?:and|&)\s+machining/i, "FTM"],
+  [/welding\s+(?:and|&)\s+metalwork/i, "WELD"],
+  [/woodworking/i, "WOOD"],
+  [/construction(?:\s+technology)?/i, "CONS"],
+  [/civil\s+services/i, "CSS"],
+  [/digital\s+electronics/i, "DEL"],
+  [/electronics/i, "ELN"],
+  [/power\s+systems/i, "PWS"],
+
+  // --- Technology (broad) ---
+  [/civil\s+technology/i, "CVT"],
+  [/electrical\s+technology/i, "ELT"],
+  [/mechanical\s+technology/i, "MCT"],
+  [/engineering\s+graphics\s+(?:and|&)\s+design/i, "EGD"],
+  [/computer\s+applications?\s+technology/i, "CAT"],
+  [/information\s+technology/i, "IT"],
+  [/technical\s+mathematics/i, "TM"],
+  [/technical\s+sciences?/i, "TS"],
+
+  // --- Creative Arts ---
+  [/dance\s+studies/i, "DAN"],
+  [/design/i, "DES"],
+  [/drama/i, "DRA"],
+  [/music/i, "MUS"],
+  [/visual\s+arts?/i, "VA"],
+
+  // --- Other ---
+  [/tourism/i, "TOU"],
+  [/consumer\s+studies/i, "CST"],
+  [/sasl|south\s+african\s+sign\s+language/i, "SASL"],
+
+  // --- African languages (move before generic English/Afrikaans) ---
+  [/isizulu|isiZulu/i, "ZUL"],
+  [/zulu(?!\s*\()/i, "ZUL"],
+  [/isixhosa|isiXhosa/i, "XHO"],
+  [/xhosa(?!\s*\()/i, "XHO"],
   [/sepedi/i, "SEP"],
   [/sesotho/i, "SOT"],
   [/setswana/i, "TSW"],
@@ -57,24 +100,10 @@ const SUBJECT_ALIASES: [RegExp, string][] = [
   [/xitsonga/i, "TSO"],
   [/isindebele/i, "NDE"],
   [/siswati/i, "SWA"],
-  [/life\s+orientation/i, "LO"],
-  [/agricultur(?:al\s+)?sciences?/i, "AGR"],
-  [/computer\s+applications?\s+technology/i, "CAT"],
-  [/information\s+technology/i, "IT"],
-  [/tourism/i, "TOU"],
-  [/consumer\s+studies/i, "CST"],
-  [/dance\s+studies/i, "DAN"],
-  [/design/i, "DES"],
-  [/drama/i, "DRA"],
-  [/music/i, "MUS"],
-  [/visual\s+arts?/i, "VA"],
-  [/arts?\s+and\s+culture/i, "VA"],
-  [/technical\s+mathematics/i, "TM"],
-  [/technical\s+sciences?/i, "TS"],
-  [/engineering\s+graphics\s+(?:and|&)\s+design/i, "EGD"],
-  [/civil\s+technology/i, "CVT"],
-  [/electrical\s+technology/i, "ELT"],
-  [/mechanical\s+technology/i, "MCT"],
+
+  // --- English / Afrikaans LAST (catch-all — only match when no specific subject above matched) ---
+  [/english(?!\s*\()/i, "ENG"],
+  [/afrikaans(?!\s*\()/i, "AFR"],
 ];
 
 const EXAM_TYPE_PATTERNS: [RegExp, string][] = [
@@ -213,15 +242,17 @@ export class ProvinceScraperService {
       return [];
     }
 
+    if (provinceCode === "dbe" || provinceCode === "ieb") {
+      if (year <= 2024) {
+        const oldPapers = await this.scrapeDBEOldFormat(config, year);
+        if (oldPapers.length > 0) return oldPapers;
+      }
+      return this.scrapeDBENewFormat(config, year);
+    }
+
     const allPapers: DiscoveredPaper[] = [];
     for (const paperPath of config.paperPaths) {
-      let url: string;
-      if (provinceCode === "dbe" || provinceCode === "ieb") {
-        const yearLabel = `${year} November past papers`;
-        url = `${config.baseUrl}${paperPath}/${encodeURIComponent(yearLabel)}`;
-      } else {
-        url = `${config.baseUrl}${paperPath}/${year}`;
-      }
+      const url = `${config.baseUrl}${paperPath}/${year}`;
       try {
         this.logger.debug(`Fetching ${url}...`);
         const html = await this.fetchPage(url);
@@ -234,6 +265,97 @@ export class ProvinceScraperService {
     }
 
     return allPapers;
+  }
+
+  private async scrapeDBEOldFormat(config: ProvinceConfig, year: number): Promise<DiscoveredPaper[]> {
+    const papers: DiscoveredPaper[] = [];
+    for (const paperPath of config.paperPaths) {
+      const yearLabel = `${year} November past papers`;
+      const url = `${config.baseUrl}${paperPath}/${encodeURIComponent(yearLabel)}`;
+      try {
+        this.logger.debug(`Fetching DBE old format ${url}...`);
+        const html = await this.fetchPage(url);
+        papers.push(...this.parsePaperLinks(html, config.code, year));
+      } catch (err) {
+        this.logger.warn(`DBE old format failed for ${year}: ${err instanceof Error ? err.message : err}`);
+      }
+    }
+    return papers;
+  }
+
+  private async scrapeDBENewFormat(config: ProvinceConfig, year: number): Promise<DiscoveredPaper[]> {
+    const base = `${config.baseUrl}/Curriculum/NationalSeniorCertificate(NSC)Examinations`;
+    const examTypes: { suffix: string; examType: string }[] = [];
+
+    if (year <= 2025) {
+      examTypes.push({ suffix: "November", examType: "november" });
+    }
+    if (year >= 2025) {
+      examTypes.push({ suffix: "MayJune", examType: "june" });
+    }
+
+    const allPapers: DiscoveredPaper[] = [];
+
+    for (const et of examTypes) {
+      const url = `${base}/${year}${et.suffix}ExamPapers.aspx`;
+      try {
+        this.logger.debug(`Fetching DBE new format ${url}...`);
+        const html = await this.fetchPage(url);
+        const papers = this.parseDBEPapers(html, config.code, year, et.examType);
+        this.logger.debug(`Found ${papers.length} papers from ${url}`);
+        allPapers.push(...papers);
+      } catch (err) {
+        this.logger.warn(`DBE new format failed for ${year}/${et.suffix}: ${err instanceof Error ? err.message : err}`);
+      }
+    }
+
+    return allPapers;
+  }
+
+  private parseDBEPapers(html: string, provinceCode: string, year: number, examType: string): DiscoveredPaper[] {
+    const discovered: DiscoveredPaper[] = [];
+    const $ = cheerio.load(html);
+
+    $("td.TitleCell a[id^=dnn_ctr]").each((_, el) => {
+      const href = $(el).attr("href");
+      const text = $(el).text().trim();
+      if (!href || !text) return;
+
+      const fullUrl = href.startsWith("http")
+        ? href
+        : `https://www.education.gov.za${href.startsWith("/") ? href : `/${href}`}`;
+
+      const combined = `${text} ${fullUrl}`;
+
+      let grade = 12;
+      for (const [pattern, g] of GRADE_PATTERNS) {
+        if (pattern.test(combined)) { grade = g; break; }
+      }
+
+      let subjectCode = "GEN";
+      for (const [pattern, code] of SUBJECT_ALIASES) {
+        if (pattern.test(combined)) { subjectCode = code; break; }
+      }
+
+      let paperNumber = 1;
+      for (const [pattern, pn] of PAPER_PATTERNS) {
+        if (pattern.test(combined)) { paperNumber = pn; break; }
+      }
+
+      discovered.push({
+        title: text,
+        subjectCode,
+        grade,
+        year,
+        examType,
+        paperNumber,
+        province: PROVINCES.find((p) => p.code === provinceCode)?.name ?? provinceCode,
+        fileUrl: fullUrl,
+        source: "dbe",
+      });
+    });
+
+    return discovered;
   }
 
   async scrapeAll(years: number[]): Promise<DiscoveredPaper[]> {
@@ -275,7 +397,8 @@ export class ProvinceScraperService {
     return PROVINCES.map((p) => p.code);
   }
 
-  private delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+  private delay(baseMs: number): Promise<void> {
+    const jitter = Math.floor(Math.random() * 3000) + 1000;
+    return new Promise((resolve) => setTimeout(resolve, baseMs + jitter));
   }
 }

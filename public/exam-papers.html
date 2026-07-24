@@ -68,7 +68,7 @@
 <body class="circuit">
 <div class="topbar">
   <h1>Exam Papers</h1>
-  <span class="sub">NSC 2024 &mdash; SA Department of Basic Education</span>
+  <span class="sub" id="subtitle">NSC Past Papers &mdash; SA Department of Basic Education</span>
   <div class="stats" id="stats-bar">
     <span>Papers <strong id="stat-papers">&mdash;</strong></span>
     <span>Subjects <strong id="stat-subjects">&mdash;</strong></span>
@@ -82,6 +82,9 @@
   </div>
   <div class="main">
     <div class="filter-bar">
+      <select id="filter-year">
+        <option value="">All years</option>
+      </select>
       <select id="filter-type">
         <option value="">All types</option>
         <option value="past">Question Paper</option>
@@ -109,6 +112,13 @@ async function loadStats() {
     document.getElementById("stat-papers").textContent = d.total_papers || 0;
     document.getElementById("stat-subjects").textContent = d.subjects || 0;
     document.getElementById("stat-memos").textContent = d.memorandums || 0;
+    const yearSel = document.getElementById("filter-year");
+    for (let y = 2026; y >= 2020; y--) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      yearSel.appendChild(opt);
+    }
   } catch (e) { console.error("stats err", e); }
 }
 async function loadSubjects() {
@@ -123,6 +133,8 @@ async function loadPapers(subject) {
   try {
     const params = new URLSearchParams();
     if (subject) params.set("subject", subject);
+    const year = document.getElementById("filter-year").value;
+    if (year) params.set("year", year);
     const r = await fetch(API + "/list?" + params);
     const d = await r.json();
     allPapers = d.papers || d || [];
@@ -185,6 +197,7 @@ function displayPapers(list) {
         "<td>" + (hasPdf ? '<a class="pdflink" href="' + p.pdf_url + '" target="_blank" rel="noopener">\u25B6 Open PDF</a>' : '<span style="color:var(--text-muted)">N/A</span>') + "</td></tr>";
     }).join("") + "</tbody></table>";
 }
+document.getElementById("filter-year").addEventListener("change", function() { loadPapers(activeSubject); });
 document.getElementById("filter-type").addEventListener("change", applyFilters);
 document.getElementById("filter-lang").addEventListener("change", applyFilters);
 document.getElementById("filter-search").addEventListener("input", applyFilters);

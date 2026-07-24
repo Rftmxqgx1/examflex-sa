@@ -129,6 +129,17 @@ h1 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 0.5
         <div class="error-msg" id="passwordError">Password must be at least 8 characters</div>
       </div>
       <div class="form-group">
+        <label>Grade</label>
+        <select id="grade" required style="width:100%;padding:0.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--white);font-size:0.875rem;font-family:inherit;outline:none;">
+          <option value="">Select your grade</option>
+          <option value="12">Grade 12</option>
+          <option value="11">Grade 11</option>
+          <option value="10">Grade 10</option>
+          <option value="9">Grade 9</option>
+          <option value="8">Grade 8</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label>School (optional)</label>
         <input type="text" id="school" placeholder="Your school name">
       </div>
@@ -176,6 +187,7 @@ async function handleRegister(e) {
         password: document.getElementById('password').value,
         role: selectedRole,
         school: document.getElementById('school').value,
+        grade: parseInt(document.getElementById('grade').value) || 12,
       }),
     });
 

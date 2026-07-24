@@ -179,4 +179,120 @@ export class PapersService {
 
     return years.map((r) => r.year);
   }
+
+  async getDownloadTrends(days = 30): Promise<{ date: string; count: number }[]> {
+    const since = new Date();
+    since.setDate(since.getDate() - days);
+    const downloads = await this.downloadRepo.find({
+      where: { downloadedAt: MoreThanOrEqual(since) },
+      order: { downloadedAt: "ASC" },
+    });
+    const dayMap = new Map<string, number>();
+    for (const d of downloads) {
+      const day = d.downloadedAt.toISOString().slice(0, 10);
+      dayMap.set(day, (dayMap.get(day) || 0) + 1);
+    }
+    return Array.from(dayMap.entries())
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  async getProvinceDistribution(): Promise<{ province: string; count: number }[]> {
+    const result = await this.paperRepo
+      .createQueryBuilder("paper")
+      .select("paper.province", "province")
+      .addSelect("COUNT(*)", "count")
+      .where("paper.isActive = :active", { active: true })
+      .groupBy("paper.province")
+      .orderBy("COUNT(*)", "DESC")
+      .getRawMany();
+    return result.map((r) => ({ province: r.province || "Unknown", count: Number(r.count) }));
+  }
+
+  async getSourceDistribution(): Promise<{ source: string; count: number }[]> {
+    const result = await this.paperRepo
+      .createQueryBuilder("paper")
+      .select("paper.source", "source")
+      .addSelect("COUNT(*)", "count")
+      .where("paper.isActive = :active", { active: true })
+      .groupBy("paper.source")
+      .orderBy("COUNT(*)", "DESC")
+      .getRawMany();
+    return result.map((r) => ({ source: r.source || "unknown", count: Number(r.count) }));
+  }
+
+  async refreshSubjectCodes(): Promise<number> {
+    const papers = await this.paperRepo.find();
+    let updated = 0;
+
+    // Matches the SUBJECT_ALIASES patterns in province-scraper.service.ts
+    const patterns: [RegExp, string][] = [
+      [/mathematics(?:\s+lit(?:eracy)?)?/i, "MATH"],
+      [/math\b(?!.*lit)/i, "MATH"],
+      [/mathematical\s+literacy/i, "ML"],
+      [/maths?\s+lit/i, "ML"],
+      [/physical\s+sciences?/i, "PHY"],
+      [/life\s+sciences?/i, "LS"],
+      [/agricultur(?:al\s+)?sciences?/i, "AGR"],
+      [/marine\s+sciences?/i, "MAR"],
+      [/business\s+studies/i, "BUS"],
+      [/accounting/i, "ACC"],
+      [/economics/i, "ECO"],
+      [/geography/i, "GEO"],
+      [/history/i, "HIS"],
+      [/religion\s+studies/i, "REL"],
+      [/life\s+orientation/i, "LO"],
+      [/automotive/i, "AUTO"],
+      [/fitting\s+(?:and|&)\s+machining/i, "FTM"],
+      [/welding\s+(?:and|&)\s+metalwork/i, "WELD"],
+      [/woodworking/i, "WOOD"],
+      [/construction(?:\s+technology)?/i, "CONS"],
+      [/civil\s+services/i, "CSS"],
+      [/digital\s+electronics/i, "DEL"],
+      [/electronics/i, "ELN"],
+      [/power\s+systems/i, "PWS"],
+      [/civil\s+technology/i, "CVT"],
+      [/electrical\s+technology/i, "ELT"],
+      [/mechanical\s+technology/i, "MCT"],
+      [/engineering\s+graphics\s+(?:and|&)\s+design/i, "EGD"],
+      [/computer\s+applications?\s+technology/i, "CAT"],
+      [/information\s+technology/i, "IT"],
+      [/technical\s+mathematics/i, "TM"],
+      [/technical\s+sciences?/i, "TS"],
+      [/dance\s+studies/i, "DAN"],
+      [/design/i, "DES"],
+      [/drama/i, "DRA"],
+      [/music/i, "MUS"],
+      [/visual\s+arts?/i, "VA"],
+      [/tourism/i, "TOU"],
+      [/consumer\s+studies/i, "CST"],
+      [/sasl|south\s+african\s+sign\s+language/i, "SASL"],
+      [/isizulu|isiZulu/i, "ZUL"],
+      [/zulu(?!\s*\()/i, "ZUL"],
+      [/isixhosa|isiXhosa/i, "XHO"],
+      [/xhosa(?!\s*\()/i, "XHO"],
+      [/sepedi/i, "SEP"],
+      [/sesotho/i, "SOT"],
+      [/setswana/i, "TSW"],
+      [/tshivenda/i, "VEN"],
+      [/xitsonga/i, "TSO"],
+      [/isindebele/i, "NDE"],
+      [/siswati/i, "SWA"],
+      [/english(?!\s*\()/i, "ENG"],
+      [/afrikaans(?!\s*\()/i, "AFR"],
+    ];
+
+    for (const paper of papers) {
+      const title = paper.title;
+      let code = "GEN";
+      for (const [re, c] of patterns) {
+        if (re.test(title)) { code = c; break; }
+      }
+      if (code !== paper.subjectCode) {
+        await this.paperRepo.update(paper.id, { subjectCode: code });
+        updated++;
+      }
+    }
+    return updated;
+  }
 }

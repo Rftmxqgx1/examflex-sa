@@ -243,30 +243,33 @@ document.getElementById('start-btn').addEventListener('click', async () => {
   }
 
   try {
-    const response = await fetch('/api/auth/signup', {
+    const userData = JSON.parse(localStorage.getItem('examflex_user') || '{}');
+    const token = localStorage.getItem('examflex_token');
+    const response = await fetch('/auth/onboard', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
       body: JSON.stringify({
-        name,
-        email: `${name.toLowerCase().replace(' ', '.')}@examflex.sa`, // Use a temporary email
-        password: Math.random().toString(36).slice(-8), // Random password
-        school,
-        grade: parseInt(selectedGrade),
+        name: name || userData.name,
+        email: userData.email || `${name.toLowerCase().replace(' ', '.')}@examflex.sa`,
+        password: Math.random().toString(36).slice(-8),
+        school: school || userData.school,
+        grade: parseInt(selectedGrade) || parseInt(userData.grade) || 12,
         freeDays: 15,
       }),
     });
 
     const data = await response.json();
 
-    if (data.accessToken) {
-      localStorage.setItem('tenet-token', data.accessToken);
-      localStorage.setItem('tenet-user', JSON.stringify({
-        id: data.user?.id || Date.now(),
-        name,
-        school,
-        grade: selectedGrade,
+    if (data.accessToken || data.access_token) {
+      const accessToken = data.accessToken || data.access_token;
+      localStorage.setItem('examflex_token', accessToken);
+      localStorage.setItem('examflex_user', JSON.stringify({
+        id: data.user?.id || data.userId || Date.now(),
+        name: name || userData.name,
+        school: school || userData.school,
+        grade: selectedGrade || userData.grade,
         freeMonth: true,
-        email: data.user?.email || `${name.toLowerCase().replace(' ', '.')}@examflex.sa`
+        email: userData.email || `${name.toLowerCase().replace(' ', '.')}@examflex.sa`
       }));
 
       document.getElementById('form-step').style.display = 'none';

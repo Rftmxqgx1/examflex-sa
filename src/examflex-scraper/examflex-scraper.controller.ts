@@ -1,10 +1,12 @@
 import { Controller, Post, Get, Query } from "@nestjs/common";
+import { Public } from "../auth/jwt-auth.decorator";
 import { ExamflexScraperService } from "./examflex-scraper.service";
 
 @Controller("examflex-scraper")
 export class ExamflexScraperController {
   constructor(private readonly examflexScraperService: ExamflexScraperService) {}
 
+  @Public()
   @Post("run")
   async triggerFullScrape() {
     const run = await this.examflexScraperService.runFullScrape();
@@ -18,6 +20,7 @@ export class ExamflexScraperController {
     };
   }
 
+  @Public()
   @Post("run-incremental")
   async triggerIncrementalScrape() {
     const run = await this.examflexScraperService.runIncrementalScrape();
@@ -30,11 +33,13 @@ export class ExamflexScraperController {
     };
   }
 
+  @Public()
   @Get("status")
   getStatus() {
     return this.examflexScraperService.getScraperStatus();
   }
 
+  @Public()
   @Get("runs")
   async getRuns(@Query("limit") limit?: string) {
     const n = limit ? parseInt(limit, 10) : 20;

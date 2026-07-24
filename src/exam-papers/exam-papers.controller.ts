@@ -28,8 +28,9 @@ export class ExamPapersController {
     @Query("search") search?: string,
     @Query("type") type?: string,
     @Query("language") language?: string,
+    @Query("year") year?: string,
   ) {
-    return this.service.getList(subject, search, type, language);
+    return this.service.getList(subject, search, type, language, year);
   }
 
   @Get()
