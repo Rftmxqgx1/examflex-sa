@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import axios from "axios";
 
-const OH_BASE = "http://localhost:9001/api/pillar";
+const OH_BASE = process.env.OMNIHARVEST_API_URL || "http://localhost:9001/api/pillar";
 
 @Injectable()
 export class ExamPapersService {

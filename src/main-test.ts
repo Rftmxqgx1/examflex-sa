@@ -3,7 +3,16 @@ import { ValidationPipe } from "@nestjs/common";
 import { TestModule } from "./test.module";
 import { JwtAuthGuard } from "./auth/jwt-auth.guard";
 import { Reflector } from "@nestjs/core";
-import { SecurityMiddleware } from "./common/middleware/security.middleware";
+import { Request, Response, NextFunction } from "express";
+
+function securityHeaders(req: Request, res: Response, next: NextFunction) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+  next();
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(TestModule);
@@ -28,8 +37,8 @@ async function bootstrap() {
   const reflector = app.get(Reflector);
   app.useGlobalGuards(new JwtAuthGuard(reflector));
 
-  // Security middleware
-  app.use(SecurityMiddleware);
+  // Security headers
+  app.use(securityHeaders);
 
   const port = process.env.PORT || 3002;
   await app.listen(port);

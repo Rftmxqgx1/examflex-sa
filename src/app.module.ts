@@ -15,6 +15,10 @@ import { PapersModule } from "./papers/papers.module";
 import { ExamflexScraperModule } from "./examflex-scraper/examflex-scraper.module";
 import { OmniHarvestModule } from "./omni-harvest/omni-harvest.module";
 import { ExamPapersModule } from "./exam-papers/exam-papers.module";
+import { AdminModule } from "./admin/admin.module";
+import { TutorModule } from "./tutor/tutor.module";
+import { EmailModule } from "./email/email.module";
+import { ReportsModule } from "./reports/reports.module";
 
 @Module({
   imports: [
@@ -49,6 +53,10 @@ import { ExamPapersModule } from "./exam-papers/exam-papers.module";
     ExamflexScraperModule,
     OmniHarvestModule,
     ExamPapersModule,
+    ReportsModule,
+    TutorModule,
+    AdminModule,
+    EmailModule,
   ],
   controllers: [AppController],
 })

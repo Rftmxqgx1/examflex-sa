@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { User } from '../users/entities/user.entity';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -19,12 +19,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: payload.email,
       name: payload.name,
       accessTier: payload.accessTier as any,
+      role: "student",
+      school: null,
       grade: 12,
-      preferredLanguage: 'en',
+      preferredLanguage: "en",
       province: null,
       passwordHash: null,
+      paidUntil: null,
+      freeTierEndDate: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-    };
+    } as User;
   }
 }
