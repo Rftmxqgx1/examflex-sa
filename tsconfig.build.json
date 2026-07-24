@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    "dist",
+    "test",
+    "**/*spec.ts",
+    "**/*.tsx",
+    "src/app",
+    "src/components",
+    "src/lib",
+    "src/store",
+    "src/theme",
+    "src/middleware.ts"
+  ]
+}

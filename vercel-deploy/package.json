@@ -1,0 +1,17 @@
+{
+  "name": "examflex-sa-test",
+  "version": "1.0.0",
+  "description": "ExamFlex SA - Security Test Server",
+  "main": "railway-deploy.js",
+  "scripts": {
+    "start": "node railway-deploy.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Exam Papers &mdash; ExamFlex SA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0A1124; --bg-deep: #050A16;
+    --surface: #0F1A2E; --surface-elev: #142238;
+    --cyan: #00E5FF; --orange: #FF9100;
+    --white: #FFFFFF; --text-sec: #8B9DC3; --text-muted: #5A6B8A;
+    --success: #00E676; --error: #FF5252; --warning: #FFD740;
+    --border: rgba(0,229,255,0.2); --card-bg: rgba(14,27,61,0.6);
+    --radius: 16px; --font: 'Montserrat', sans-serif;
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+  .circuit { background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0v60M0 30h60' stroke='%2300E5FF' stroke-width='0.5' fill='none' opacity='0.05'/%3E%3C/svg%3E"); background-repeat: repeat; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -.3px; background: linear-gradient(135deg, var(--cyan), #00B8D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .topbar .sub { color: var(--text-sec); font-size: 13px; }
+  .topbar .stats { margin-left: auto; display: flex; gap: 20px; font-size: 13px; }
+  .topbar .stats span { display: flex; align-items: center; gap: 6px; color: var(--text-sec); }
+  .topbar .stats strong { font-size: 15px; color: var(--cyan); }
+  .layout { display: flex; height: calc(100vh - 57px); }
+  .sidebar { width: 260px; min-width: 260px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 0; }
+  .sidebar input { margin: 0 12px 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-deep); color: var(--white); font-size: 13px; width: calc(100% - 24px); outline: none; }
+  .sidebar input:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,229,255,0.3); }
+  .subject-item { padding: 8px 16px; cursor: pointer; font-size: 13px; border-left: 3px solid transparent; display: flex; justify-content: space-between; align-items: center; transition: .15s; color: var(--text-sec); }
+  .subject-item:hover { background: rgba(0,229,255,0.08); color: var(--white); }
+  .subject-item.active { background: rgba(0,229,255,0.12); border-left-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+  .subject-item .count { color: var(--text-muted); font-size: 11px; background: var(--bg-deep); padding: 2px 8px; border-radius: 12px; }
+  .subject-item.active .count { color: var(--cyan); background: rgba(0,229,255,0.15); }
+  .main { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .filter-bar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .filter-bar select, .filter-bar input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--white); font-size: 13px; outline: none; font-family: var(--font); }
+  .filter-bar select:focus, .filter-bar input:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,229,255,0.3); }
+  .filter-bar .search { flex: 1; min-width: 200px; }
+  .filter-bar .result-count { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border); color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; position: sticky; top: 0; background: var(--bg); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-sec); }
+  tr:hover td { background: rgba(0,229,255,0.05); }
+  tr:hover td:first-child { color: var(--white); }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-exam { background: rgba(0,229,255,0.15); color: var(--cyan); }
+  .badge-memo { background: rgba(255,145,0,0.15); color: var(--orange); }
+  .badge-en { background: rgba(0,229,255,0.1); color: #66F0FF; }
+  .badge-af { background: rgba(255,145,0,0.1); color: #FFB84D; }
+  .badge-other { background: rgba(255,255,255,0.08); color: var(--text-sec); }
+  a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; color: #66F0FF; }
+  .pdflink { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 6px; background: rgba(0,229,255,0.08); transition: .2s; }
+  .pdflink:hover { background: rgba(0,229,255,0.2); border-color: var(--cyan); text-decoration: none; }
+  .loading { display: flex; align-items: center; justify-content: center; height: 200px; color: var(--text-muted); font-size: 14px; }
+  .error { color: var(--error); text-align: center; padding: 40px; font-size: 14px; }
+  .empty { color: var(--text-muted); text-align: center; padding: 40px; font-size: 14px; }
+  .glow-cyan { box-shadow: 0 0 20px rgba(0,229,255,0.5); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+  @media (max-width: 768px) { .sidebar { display: none; } .layout { flex-direction: column; } }
+</style>
+</head>
+<body class="circuit">
+<div class="topbar">
+  <h1>Exam Papers</h1>
+  <span class="sub">NSC 2024 &mdash; SA Department of Basic Education</span>
+  <div class="stats" id="stats-bar">
+    <span>Papers <strong id="stat-papers">&mdash;</strong></span>
+    <span>Subjects <strong id="stat-subjects">&mdash;</strong></span>
+    <span>Memos <strong id="stat-memos">&mdash;</strong></span>
+  </div>
+</div>
+<div class="layout">
+  <div class="sidebar" id="sidebar">
+    <input type="text" id="subject-search" placeholder="Filter subjects..." autocomplete="off"/>
+    <div id="subject-list"></div>
+  </div>
+  <div class="main">
+    <div class="filter-bar">
+      <select id="filter-type">
+        <option value="">All types</option>
+        <option value="past">Question Paper</option>
+        <option value="memorandum">Memo</option>
+      </select>
+      <select id="filter-lang">
+        <option value="">All languages</option>
+        <option value="en">English</option>
+        <option value="af">Afrikaans</option>
+      </select>
+      <input class="search" id="filter-search" placeholder="Search papers..." autocomplete="off"/>
+      <span class="result-count" id="result-count"></span>
+    </div>
+    <div id="papers-table"><div class="loading">Loading papers&hellip;</div></div>
+  </div>
+</div>
+<script>
+const API = "/exam-papers";
+let subjects = [], papers = [], allPapers = [], activeSubject = null;
+
+async function loadStats() {
+  try {
+    const r = await fetch(API + "/stats");
+    const d = await r.json();
+    document.getElementById("stat-papers").textContent = d.total_papers || 0;
+    document.getElementById("stat-subjects").textContent = d.subjects || 0;
+    document.getElementById("stat-memos").textContent = d.memorandums || 0;
+  } catch (e) { console.error("stats err", e); }
+}
+async function loadSubjects() {
+  try {
+    const r = await fetch(API + "/subjects");
+    const d = await r.json();
+    subjects = d.subjects || [];
+    renderSubjects();
+  } catch (e) { console.error("subjects err", e); }
+}
+async function loadPapers(subject) {
+  try {
+    const params = new URLSearchParams();
+    if (subject) params.set("subject", subject);
+    const r = await fetch(API + "/list?" + params);
+    const d = await r.json();
+    allPapers = d.papers || d || [];
+    applyFilters();
+  } catch (e) { console.error("papers err", e); }
+}
+function renderSubjects() {
+  const el = document.getElementById("subject-list");
+  const q = (document.getElementById("subject-search").value || "").toLowerCase();
+  const filtered = q ? subjects.filter(s => s.subject.toLowerCase().includes(q)) : subjects;
+  const allActive = !activeSubject;
+  el.innerHTML = '<div class="subject-item' + (allActive ? ' active' : '') +
+    '" onclick="selectSubject(null)">' +
+    '<span>All Subjects</span><span class="count">' + (subjects.reduce((sum, s) => sum + (s.total || 0), 0)) + '</span></div>' +
+    filtered.map(s => {
+    const esc = s.subject.replace(/'/g, "\\'");
+    return '<div class="subject-item' + (activeSubject === s.subject ? ' active' : '') +
+      '" onclick="selectSubject(\'' + esc + '\')">' +
+      '<span>' + s.subject + '</span><span class="count">' + (s.total || 0) + '</span></div>';
+  }).join("");
+}
+function selectSubject(subj) {
+  if (activeSubject === subj) { activeSubject = null; }
+  else { activeSubject = subj; }
+  renderSubjects();
+  loadPapers(activeSubject);
+}
+function applyFilters() {
+  const type = document.getElementById("filter-type").value;
+  const lang = document.getElementById("filter-lang").value;
+  const q = document.getElementById("filter-search").value.toLowerCase();
+  let filtered = allPapers;
+  if (type) filtered = filtered.filter(p => p.paper_type === type);
+  if (lang) filtered = filtered.filter(p => (p.language || "en") === lang);
+  if (q) filtered = filtered.filter(p =>
+    (p.subject || "").toLowerCase().includes(q) ||
+    (p.title || "").toLowerCase().includes(q));
+  displayPapers(filtered);
+}
+function displayPapers(list) {
+  if (!list) list = allPapers;
+  document.getElementById("result-count").textContent = list.length + " paper" + (list.length !== 1 ? "s" : "");
+  const tbl = document.getElementById("papers-table");
+  if (!list.length) {
+    tbl.innerHTML = '<div class="empty">No papers match your filters.</div>';
+    return;
+  }
+  tbl.innerHTML = "<table><thead><tr><th>Subject</th><th>Title</th><th>Type</th><th>Lang</th><th>Year</th><th>PDF</th></tr></thead><tbody>" +
+    list.map(p => {
+      const typeLabel = p.paper_type === "memorandum" ? "Memo" : "Question Paper";
+      const typeBadge = p.paper_type === "memorandum" ? "badge badge-memo" : "badge badge-exam";
+      const langLabel = p.language === "af" ? "Afrikaans" : p.language === "en" ? "English" : p.language || "English";
+      const langBadge = p.language === "af" ? "badge badge-af" : p.language === "en" ? "badge badge-en" : "badge badge-other";
+      const hasPdf = p.pdf_url && p.pdf_url.length > 0;
+      return "<tr><td><strong>" + (p.subject || "") + "</strong></td>" +
+        "<td>" + (p.title || "Paper") + "</td>" +
+        '<td><span class="' + typeBadge + '">' + typeLabel + '</span></td>' +
+        '<td><span class="' + langBadge + '">' + langLabel + '</span></td>' +
+        "<td>" + (p.year || "") + "</td>" +
+        "<td>" + (hasPdf ? '<a class="pdflink" href="' + p.pdf_url + '" target="_blank" rel="noopener">\u25B6 Open PDF</a>' : '<span style="color:var(--text-muted)">N/A</span>') + "</td></tr>";
+    }).join("") + "</tbody></table>";
+}
+document.getElementById("filter-type").addEventListener("change", applyFilters);
+document.getElementById("filter-lang").addEventListener("change", applyFilters);
+document.getElementById("filter-search").addEventListener("input", applyFilters);
+document.getElementById("subject-search").addEventListener("input", renderSubjects);
+loadStats();
+loadSubjects();
+loadPapers("");
+</script>
+</body>
+</html>

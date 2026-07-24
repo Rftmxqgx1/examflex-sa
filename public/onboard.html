@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Start Learning &mdash; ExamFlex SA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0A1124; --bg-deep: #050A16;
+    --surface: #0F1A2E; --surface-elev: #142238;
+    --cyan: #00E5FF; --orange: #FF9100;
+    --white: #FFFFFF; --text-sec: #8B9DC3; --text-muted: #5A6B8A;
+    --success: #00E676; --error: #FF5252; --warning: #FFD740;
+    --border: rgba(0,229,255,0.2); --card-bg: rgba(14,27,61,0.6);
+    --radius: 12px; --font: 'Montserrat', sans-serif;
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--white); min-height: 100vh; overflow-x: hidden; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -.3px; background: linear-gradient(135deg, var(--cyan), #00B8D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .topbar .sub { color: var(--text-sec); font-size: 13px; }
+  .container { max-width: 460px; margin: 40px auto; padding: 0 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+  .card-header { margin-bottom: 20px; }
+  .card-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .card-header p { font-size: 14px; color: var(--text-muted); }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-sec); }
+  .form-group input { width: 100%; padding: 10px 14px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px; color: var(--white); font-size: 14px; outline: none; }
+  .form-group input:focus { border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,229,255,0.3); }
+  .form-group input::placeholder { color: var(--text-muted); }
+  .radio-group { display: flex; gap: 12px; margin-bottom: 12px; }
+  .radio-group label { flex: 1; cursor: pointer; }
+  .radio-group input { display: none; }
+  .radio-group .radio-content { padding: 12px; border: 1px solid var(--border); border-radius: 8px; text-align: center; transition: .2s; }
+  .radio-group input:checked + .radio-content { background: rgba(0,229,255,0.12); border-color: var(--cyan); color: var(--cyan); font-weight: 600; }
+  .radio-content { cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .countdown { background: rgba(0,229,255,0.05); border: 1px dashed var(--cyan); border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 20px; }
+  .countdown label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .countdown-value { font-size: 20px; font-weight: 700; color: var(--cyan); font-variant-numeric: tabular-nums; }
+  .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--cyan), #00B8D4); border: none; border-radius: 8px; color: var(--white); font-weight: 700; font-size: 14px; cursor: pointer; transition: .2s; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .success-message { background: rgba(0,230,118,0.12); border: 1px solid var(--success); border-radius: 8px; padding: 16px; margin-bottom: 20px; display: none; }
+  .success-message.show { display: block; }
+  .success-message h3 { color: var(--success); font-size: 16px; margin-bottom: 8px; }
+  .success-message p { font-size: 13px; color: var(--text-sec); }
+  .indicator { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+  .timer-display { font-weight: 600; margin-bottom: 20px; }
+  .info-box { background: rgba(0,229,255,0.03); border-left: 3px solid var(--cyan); padding: 12px; margin-bottom: 20px; }
+  .info-box p { font-size: 13px; color: var(--text-muted); }
+  .timer-warning { color: var(--warning); }
+  .timer-danger { color: var(--error); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>ExamFlex SA</h1>
+  <span class="sub">Secure learning portal</span>
+</div>
+
+<div class="container">
+  <div class="card">
+<div class="card-header">
+      <h2>Start Learning</h2>
+      <p>15 days free, then R50/month. Yearly discount available.</p>
+    </div>
+
+      <div class="countdown">
+        <label id="countdown-label">15 days free trial starts now</label>
+        <div class="countdown-value" id="countdown-value">--:--:--</div>
+      </div>
+
+      <div id="form-step">
+        <div class="info-box">
+          <p>Your AI tutor is ready to help you master the curriculum</p>
+          <p>15 days free access with PDF study materials and personalized guidance</p>
+        </div>
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="school">School</label>
+          <input type="text" id="school" placeholder="Your school name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="grade">Grade</label>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="grade" value="11" required>
+              <div class="radio-content">Grade 11</div>
+            </label>
+            <label>
+              <input type="radio" name="grade" value="12" required>
+              <div class="radio-content">Grade 12</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="subscription">Subscription Type</label>
+          <div class="radio-group">
+            <label>
+              <input type="radio" name="subscription" value="monthly" required>
+              <div class="radio-content">Monthly R50</div>
+            </label>
+            <label>
+              <input type="radio" name="subscription" value="yearly">
+              <div class="radio-content">Yearly R570 (10% off)</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="payment">Payment Method</label>
+          <select id="payment">
+            <option value="">Select payment method</option>
+            <option value="payshap">Payshap (Instant)</option>
+            <option value="card">Card (Manual)</option>
+          </select>
+        </div>
+
+      <div class="success-message" id="success-message">
+        <h3>✅ Welcome to ExamFlex SA!</h3>
+        <p>Your learning account has been created. Your AI tutor is now ready to help you master the curriculum.</p>
+      </div>
+
+      <button class="btn" id="start-btn">Start Learning</button>
+      <div class="indicator">Your data is stored securely in our database.</div>
+    </div>
+
+    <div id="timer-step" style="display: none;">
+      <div class="info-box">
+        <p>Getting your AI tutor ready for you...</p>
+        <p id="timer-display" class="timer-display">--:--:--</p>
+        <p>Your personal AI assistant will now help you with:</p>
+        <ul style="margin-left: 20px; font-size: 13px; color: var(--text-muted);">
+          <li>Study notes generation based on your grade level</li>
+          <li>Personalized learning path setup</li>
+          <li>AI tutor character setup (age-appropriate personality)</li>
+          <li>Voice and text interaction mode selection</li>
+          <li>Integration with study materials and past papers</li>
+        </ul>
+      </div>
+      <button class="btn" id="continue-btn" disabled>Continue to Learning Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const START_TIME = new Date();
+START_TIME.setHours(START_TIME.getHours() + 3); // UTC+3
+
+let countdownInterval;
+let timerInterval;
+let selectedGrade = null;
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = START_TIME - now;
+  const countdownEl = document.getElementById('countdown-value');
+  const countdownLabel = document.getElementById('countdown-label');
+
+  if (diff <= 0) {
+    countdownEl.textContent = '00:00:00';
+    countdownLabel.textContent = 'Starting now...';
+    startTimer();
+    return;
+  }
+
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  countdownEl.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+  if (diff < 3600000) { // Less than 1 hour
+    countdownLabel.textContent = 'Urgently starting soon...';
+    countdownEl.className = 'countdown-value timer-warning';
+  } else if (diff < 7200000) { // Less than 2 hours
+    countdownLabel.textContent = 'Starting soon...';
+    countdownEl.className = 'countdown-value timer-danger';
+  } else {
+    countdownLabel.textContent = 'Time until start';
+    countdownEl.className = 'countdown-value';
+  }
+}
+
+function startTimer() {
+  const startTime = new Date();
+  const endTime = new Date(startTime.getTime() + 15 * 24 * 60 * 60 * 1000); // 15 days free
+
+  const timerEl = document.getElementById('timer-display');
+  const continueBtn = document.getElementById('continue-btn');
+
+  function updateTimer() {
+    const now = new Date();
+    const diff = endTime - now;
+
+    if (diff <= 0) {
+      timerEl.textContent = '00:00:00';
+      continueBtn.disabled = false;
+      clearInterval(timerInterval);
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    timerEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s remaining (Free Trial)`;
+
+    if (days === 0) {
+      timerEl.className = 'timer-display timer-warning';
+    }
+  }
+
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+document.querySelectorAll('input[name="grade"]').forEach(radio => {
+  radio.addEventListener('change', () => selectedGrade = radio.value);
+});
+
+document.getElementById('start-btn').addEventListener('click', async () => {
+  const name = document.getElementById('name').value.trim();
+  const school = document.getElementById('school').value.trim();
+
+  if (!name || !school || !selectedGrade) {
+    alert('Please fill in all fields including selecting your grade');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        email: `${name.toLowerCase().replace(' ', '.')}@examflex.sa`, // Use a temporary email
+        password: Math.random().toString(36).slice(-8), // Random password
+        school,
+        grade: parseInt(selectedGrade),
+        freeDays: 15,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (data.accessToken) {
+      localStorage.setItem('tenet-token', data.accessToken);
+      localStorage.setItem('tenet-user', JSON.stringify({
+        id: data.user?.id || Date.now(),
+        name,
+        school,
+        grade: selectedGrade,
+        freeMonth: true,
+        email: data.user?.email || `${name.toLowerCase().replace(' ', '.')}@examflex.sa`
+      }));
+
+      document.getElementById('form-step').style.display = 'none';
+      document.getElementById('timer-step').style.display = 'block';
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+      startTimer();
+
+      // Show success message
+      const successMsg = document.getElementById('success-message');
+      successMsg.classList.add('show');
+      setTimeout(() => successMsg.classList.remove('show'), 5000);
+    } else {
+      alert('Failed to create account: ' + (data.error || 'Unknown error'));
+    }
+  } catch (err) {
+    console.error('Auth error:', err);
+    alert('Authentication error. Please try again.');
+  }
+});
+
+document.getElementById('continue-btn').addEventListener('click', () => {
+  window.location.href = '/dashboard';
+});
+
+updateCountdown();
+countdownInterval = setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>

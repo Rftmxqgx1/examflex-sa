@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "simple-test.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "simple-test.js"
+    }
+  ],
+  "functions": {
+    "simple-test.js": {
+      "runtime": "nodejs18.x"
+    }
+  }
+}

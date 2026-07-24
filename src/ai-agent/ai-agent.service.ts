@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { LlmClient, ChatMessage } from "../tutor/llm/llm-client";
-import { ScrapedPaper } from "../scraper/universal-scraper.service";
+import { ScrapedPaper } from "../scraper/entities/scraped-paper.entity";
 import { HarvestedItem } from "../omni-harvest/entities/harvested-item.entity";
 
 export interface ClassificationResult {

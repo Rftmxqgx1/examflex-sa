@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ExamFlex SA — Design Preview v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --stage: #0e0d0c;
+      --stage-2: #1a1714;
+      --paper: #ffffff;
+      --ink: #1a1714;
+      --muted: #6c6660;
+      --line: #ebe6dd;
+      --accent: #e98425;
+      --accent-2: #ff6b3d;
+      --tile-1: #ffe9bf;
+      --tile-2: #ffe1d9;
+      --tile-3: #f3e6ff;
+      --tile-4: #d2eecb;
+      --tile-5: #d6e7ff;
+      --tile-6: #ffd6f1;
+      --success: #34c759;
+      --error: #ff3b30;
+      --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+      --sans: 'Inter', -apple-system, system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--stage);
+      color: #f5efe4;
+      font: 14px/1.5 var(--sans);
+      min-height: 100vh;
+    }
+
+    .stage-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 24px 36px;
+      font: 11px/1 var(--mono);
+      color: rgba(245,239,228,0.5);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .stage-bar .word {
+      font-family: var(--serif); font-style: italic; font-size: 22px; color: #f5efe4; letter-spacing: 0; text-transform: none;
+    }
+    .stage-bar .word .dot { color: var(--accent); }
+
+    .phones {
+      display: flex; gap: 28px; justify-content: center; padding: 12px 32px 56px;
+      flex-wrap: wrap;
+    }
+    .phone {
+      width: 360px; height: 780px;
+      background: #050403;
+      border-radius: 56px;
+      padding: 12px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.04);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .phone::before {
+      content: '';
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+      width: 116px; height: 30px; background: #050403; border-radius: 999px; z-index: 5;
+    }
+    .screen { width: 100%; height: 100%; background: var(--paper); border-radius: 44px; overflow-y: auto; display: flex; flex-direction: column; color: var(--ink); }
+    .screen::-webkit-scrollbar { width: 0; }
+    .status { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 6px; font: 600 14px/1 var(--sans); flex-shrink: 0; }
+
+    /* ── LANDING PAGE ── */
+    .landing { background: var(--ink); color: #fef9ee; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+    .landing .body { flex: 1; padding: 48px 28px 0; display: flex; flex-direction: column; }
+    .landing .brand {
+      font: italic 800 28px/1 var(--serif); color: #fef9ee; letter-spacing: -0.01em;
+    }
+    .landing .brand .dot { color: var(--accent); }
+    .landing .brand .sub { display: block; font: 10px/1 var(--mono); color: rgba(254,249,238,0.35); letter-spacing: 0.25em; text-transform: uppercase; margin-top: 6px; font-style: normal; }
+    .landing .tagline {
+      font: italic 600 38px/1.05 var(--serif); margin: 30px 0 14px; letter-spacing: -0.005em;
+    }
+    .landing .tagline .hl { color: var(--accent); }
+    .landing .desc { color: rgba(254,249,238,0.55); font-size: 13.5px; line-height: 1.55; }
+    .landing .cta {
+      margin-top: auto; margin-bottom: 24px; padding: 14px; border-radius: 999px;
+      background: var(--accent); color: white; text-align: center;
+      font: 600 15px/1 var(--sans); letter-spacing: 0.04em; cursor: pointer;
+    }
+    .landing .legal { font: 9px/1.4 var(--mono); color: rgba(254,249,238,0.25); text-align: center; padding: 0 20px 20px; letter-spacing: 0.04em; }
+
+    /* ── ONBOARDING ── */
+    .onboard { background: var(--ink); color: #fef9ee; height: 100%; display: flex; flex-direction: column; }
+    .onboard .body { flex: 1; padding: 20px 24px 0; display: flex; flex-direction: column; }
+    .onboard .step-dots { display: flex; gap: 6px; margin-bottom: 16px; }
+    .onboard .step-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(254,249,238,0.15); }
+    .onboard .step-dots span.active { background: var(--accent); width: 24px; border-radius: 99px; }
+    .onboard h1 { font: italic 800 30px/1 var(--serif); margin: 0 0 4px; }
+    .onboard p.lede { color: rgba(254,249,238,0.5); font-size: 12.5px; margin: 0 0 18px; }
+    .input-field { margin-bottom: 12px; }
+    .input-field label { display: block; font: 10px/1 var(--mono); color: rgba(254,249,238,0.5); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 5px; }
+    .input-field input, .input-field select { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: #fef9ee; font: 14px/1 var(--sans); outline: none; }
+    .input-field input::placeholder { color: rgba(254,249,238,0.3); }
+    .input-field select option { background: #1a1714; color: #fef9ee; }
+    .subj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .subj-tags .tag { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1); font: 12px/1 var(--sans); cursor: pointer; color: rgba(254,249,238,0.6); transition: all 0.15s; }
+    .subj-tags .tag.selected { background: rgba(233,132,37,0.2); border-color: var(--accent); color: #fef9ee; }
+    .onboard .next-btn {
+      margin-top: auto; margin-bottom: 16px; padding: 14px; border-radius: 999px;
+      background: var(--accent); color: white; text-align: center;
+      font: 600 14px/1 var(--sans); letter-spacing: 0.04em; cursor: pointer;
+    }
+
+    /* ── DASHBOARD ── */
+    .dash { display: flex; flex-direction: column; height: 100%; }
+    .dash .head { padding: 10px 22px 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .dash .head h2 { margin: 0; font: 700 18px/1.2 var(--sans); letter-spacing: -0.005em; }
+    .dash .head .bell { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,107,61,0.10); color: var(--accent-2); display: grid; place-items: center; font: 700 11px/1 var(--sans); }
+    .level-ribbon {
+      margin: 6px 14px 10px; padding: 12px 14px;
+      background: linear-gradient(135deg, #1a1714 0%, #2b251f 100%);
+      color: #f5efe4; border-radius: 16px;
+      display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: center; flex-shrink: 0;
+    }
+    .level-ribbon .lv { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; font: 700 14px/1 var(--mono); color: #1a1714; }
+    .level-ribbon .meta .label { font: 10px/1 var(--mono); letter-spacing: 0.16em; color: rgba(245,239,228,0.5); text-transform: uppercase; }
+    .level-ribbon .meta .name { font: 700 14px/1.2 var(--sans); margin-top: 4px; }
+    .level-ribbon .xp { font: 600 12px/1 var(--mono); color: rgba(245,239,228,0.7); }
+    .level-ribbon .bar { grid-column: 1 / -1; height: 6px; background: rgba(245,239,228,0.10); border-radius: 999px; overflow: hidden; }
+    .level-ribbon .bar > span { display: block; width: 47%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .dash .sub { padding: 0 22px 8px; font: 12px/1.4 var(--sans); color: var(--muted); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .dash .sub .streak { font: 10px/1 var(--mono); padding: 3px 7px; border-radius: 999px; background: rgba(255,107,61,0.12); color: var(--accent-2); letter-spacing: 0.06em; }
+    .dash .quick { display: flex; gap: 8px; padding: 0 14px 10px; flex-shrink: 0; overflow-x: auto; }
+    .dash .quick .chip { padding: 8px 14px; border-radius: 999px; background: var(--line); font: 600 12px/1 var(--sans); color: var(--ink); white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .dash .quick .chip.primary { background: var(--accent); color: white; }
+    .subject-cards { padding: 4px 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow-y: auto; }
+    .sc { border-radius: 18px; padding: 14px; min-height: 100px; position: relative; display: flex; flex-direction: column; gap: 4px; }
+    .sc .glyph { width: 28px; height: 28px; border-radius: 8px; background: rgba(0,0,0,0.10); display: grid; place-items: center; font: 700 13px/1 var(--sans); }
+    .sc .title { font: 700 13px/1.3 var(--sans); color: var(--ink); margin: 0; }
+    .sc .meta { font: 10px/1.4 var(--sans); color: var(--ink); opacity: 0.6; }
+    .sc .progress { margin-top: auto; height: 4px; background: rgba(0,0,0,0.08); border-radius: 99px; overflow: hidden; }
+    .sc .progress span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+    .sc .live { position: absolute; top: 10px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px rgba(52,199,89,0.5); }
+    .sc.s1 { background: var(--tile-2); } .sc.s1 .glyph { background: #ff7a52; color: white; }
+    .sc.s2 { background: var(--tile-1); } .sc.s2 .glyph { background: #f0b54a; color: white; }
+    .sc.s3 { background: var(--tile-3); } .sc.s3 .glyph { background: #b08bf2; color: white; }
+    .sc.s4 { background: var(--tile-4); } .sc.s4 .glyph { background: #6cba5b; color: white; }
+    .sc.s5 { background: var(--tile-6); } .sc.s5 .glyph { background: #e76aae; color: white; }
+    .sc.s6 { background: var(--tile-5); } .sc.s6 .glyph { background: #4a86e9; color: white; }
+    .tabbar {
+      margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 14px 24px; border-top: 1px solid var(--line); background: var(--paper); flex-shrink: 0;
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 9px/1 var(--mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    .tab .icon { width: 20px; height: 20px; border-radius: 5px; background: var(--line); }
+    .tab.active { color: var(--accent); }
+    .tab.active .icon { background: var(--accent); }
+
+    /* ── EXAM PREP ── */
+    .prep { display: flex; flex-direction: column; height: 100%; }
+    .prep .topbar { padding: 10px 20px 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .prep .topbar h2 { font: 700 17px/1 var(--sans); margin: 0; }
+
+    .prep-mode { display: flex; gap: 8px; padding: 8px 20px 10px; flex-shrink: 0; }
+    .prep-mode .mode { flex: 1; padding: 10px; border-radius: 14px; background: var(--line); text-align: center; cursor: pointer; font: 600 12px/1.2 var(--sans); color: var(--muted); transition: all 0.15s; }
+    .prep-mode .mode.active { background: var(--ink); color: #f5efe4; }
+    .prep-mode .mode .count { font: 10px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+
+    /* past papers sub-screen */
+    .paper-list { padding: 0 14px; flex: 1; overflow-y: auto; }
+    .paper-list .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; font: 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+    .paper-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); margin-bottom: 6px; cursor: pointer; transition: all 0.15s; }
+    .paper-item:active { border-color: var(--accent); background: rgba(233,132,37,0.04); }
+    .paper-item .icon-box { width: 36px; height: 36px; border-radius: 10px; background: var(--tile-1); display: grid; place-items: center; font: 700 14px/1 var(--sans); flex-shrink: 0; }
+    .paper-item .info { flex: 1; }
+    .paper-item .info .name { font: 600 13px/1.3 var(--sans); }
+    .paper-item .info .meta { font: 10px/1 var(--mono); color: var(--muted); margin-top: 2px; }
+    .paper-item .badge { font: 9px/1 var(--mono); padding: 3px 6px; border-radius: 999px; background: var(--success); color: white; letter-spacing: 0.04em; }
+
+    /* interactive question */
+    .iq { display: flex; flex-direction: column; height: 100%; }
+    .iq .topbar { padding: 10px 20px 4px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .iq .topbar .back { width: 28px; height: 28px; border-radius: 50%; background: var(--line); display: grid; place-items: center; cursor: pointer; font: 14px/1; }
+    .iq .topbar .src { font: 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.04em; }
+
+    .iq .pdf-preview { margin: 4px 14px; border-radius: 16px; overflow: hidden; background: var(--line); position: relative; flex-shrink: 0; }
+    .iq .pdf-preview .page { height: 140px; background: repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(0,0,0,0.03) 18px, rgba(0,0,0,0.03) 19px); padding: 14px 18px; font: 11px/19px var(--mono); color: var(--muted); position: relative; }
+    .iq .pdf-preview .page .q-overlay { position: absolute; left: 14px; top: 14px; width: 90%; height: 48px; border: 2px dashed var(--accent); border-radius: 6px; background: rgba(233,132,37,0.06); display: flex; align-items: center; justify-content: center; font: 600 10px/1 var(--mono); color: var(--accent); letter-spacing: 0.08em; cursor: pointer; }
+    .iq .pdf-preview .page .q-overlay:hover { background: rgba(233,132,37,0.15); }
+
+    .iq .q-panel { flex: 1; padding: 12px 14px 0; display: flex; flex-direction: column; }
+    .iq .q-panel .q-label { font: 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+    .iq .q-panel .q-text { font: 600 15px/1.5 var(--sans); margin: 4px 0 10px; }
+
+    .iq .answer-input { display: flex; gap: 8px; }
+    .iq .answer-input textarea { flex: 1; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font: 14px/1.5 var(--sans); resize: none; min-height: 60px; outline: none; }
+    .iq .answer-input textarea:focus { border-color: var(--accent); }
+    .iq .answer-input .submit { width: 44px; height: 60px; border-radius: 14px; background: var(--accent); color: white; border: none; display: grid; place-items: center; cursor: pointer; font: 700 14px/1 var(--sans); }
+
+    .iq .feedback { margin-top: 10px; padding: 12px; border-radius: 14px; font: 13px/1.5 var(--sans); }
+    .iq .feedback.correct { background: rgba(52,199,89,0.08); border: 1px solid rgba(52,199,89,0.25); }
+    .iq .feedback.correct .head { color: var(--success); font-weight: 600; }
+    .iq .feedback.incorrect { background: rgba(255,59,48,0.06); border: 1px solid rgba(255,59,48,0.2); }
+    .iq .feedback.incorrect .head { color: var(--error); font-weight: 600; }
+    .iq .feedback .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .iq .feedback .actions .btn { flex: 1; padding: 8px; border-radius: 999px; text-align: center; font: 600 12px/1 var(--sans); cursor: pointer; }
+    .iq .feedback .actions .btn.redo { background: var(--ink); color: white; }
+    .iq .feedback .actions .btn.later { background: var(--line); color: var(--ink); }
+
+    .iq .q-stats { padding: 8px 14px 16px; display: flex; gap: 12px; font: 10px/1 var(--mono); color: var(--muted); flex-shrink: 0; }
+    .iq .q-stats .stat { display: flex; align-items: center; gap: 4px; }
+    .iq .q-stats .stat .num { font-weight: 600; color: var(--ink); }
+
+    .section-label {
+      display: flex; align-items: center; gap: 6px;
+      font: 10.5px/1 var(--mono); letter-spacing: 0.18em; color: rgba(254,249,238,0.5);
+      padding: 5px 8px; border: 1px solid rgba(254,249,238,0.18); border-radius: 999px;
+      align-self: flex-start; margin-bottom: 14px;
+    }
+    .section-label .dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
+
+    @media (max-width: 780px) {
+      .phones { gap: 14px; padding: 8px 12px 24px; }
+      .phone { width: 100%; max-width: 360px; height: 700px; }
+      .stage-bar { padding: 14px 18px; font-size: 9px; flex-wrap: wrap; gap: 4px; }
+      .stage-bar .word { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-bar">
+    <span>EXAMFLEX SA · DESIGN SYSTEM V2</span>
+    <span class="word">examflex<span class="dot">.</span></span>
+    <span>5 SCREENS · GR 1–12 · LIGHT MODE</span>
+  </div>
+
+  <div class="phones">
+
+    <!-- Phone 1 — Landing Page -->
+    <div class="phone">
+      <div class="screen landing">
+        <div class="status"><span>9:41</span><span class="right">·· 5G · 100%</span></div>
+        <div class="body">
+          <div class="brand">examflex<span class="dot">.</span><span class="sub">South Africa · Grade 1–12</span></div>
+          <div class="tagline">Your AI tutor. Your past papers. <span class="hl">Your future.</span></div>
+          <p class="desc">ExamFlex brings together every DBE past paper, a 24/7 AI assistant that speaks your language, and smart progress tracking — all in one place. Free to start.</p>
+          <div class="cta">Get started →</div>
+          <p class="legal">CAPS &amp; IEB curriculum · Foundation–FET Phase · 11 languages · Free</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 2 — Onboarding: Profile + Subjects -->
+    <div class="phone">
+      <div class="screen onboard">
+        <div class="status"><span>9:41</span><span class="right">·· 5G · 100%</span></div>
+        <div class="body">
+          <div class="step-dots"><span class="active"></span><span></span><span></span></div>
+          <h1>Your profile</h1>
+          <p class="lede">Western Cape · 11 official languages available</p>
+          <div class="input-field">
+            <label>Full name</label>
+            <input placeholder="Thabo Molefe" />
+          </div>
+          <div class="input-field">
+            <label>Grade</label>
+            <select><option>Grade 12</option><option>Grade 11</option><option selected>Grade 10</option><option>Grade 9</option><option>Grade 8</option><option>Grade 7</option><option>Grade 6</option><option>Grade 5</option><option>Grade 4</option><option>Grade 3</option><option>Grade 2</option><option>Grade 1</option></select>
+          </div>
+          <div class="input-field">
+            <label>Your subjects</label>
+            <div class="subj-tags">
+              <span class="tag selected">Mathematics</span>
+              <span class="tag selected">English HL</span>
+              <span class="tag selected">Afrikaans FAL</span>
+              <span class="tag selected">Life Sciences</span>
+              <span class="tag selected">Physical Sciences</span>
+              <span class="tag selected">Geography</span>
+              <span class="tag">History</span>
+              <span class="tag">Accounting</span>
+              <span class="tag">Business Studies</span>
+              <span class="tag">isiXhosa HL</span>
+              <span class="tag">CAT</span>
+            </div>
+          </div>
+          <div class="next-btn">Continue →</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 3 — Dashboard -->
+    <div class="phone">
+      <div class="screen dash">
+        <div class="status"><span>9:41</span><span class="right">·· 5G · 100%</span></div>
+        <div class="head">
+          <h2>Good morning, Thabo</h2>
+          <div class="bell">★3</div>
+        </div>
+        <div class="level-ribbon">
+          <div class="lv">7</div>
+          <div class="meta"><div class="label">LEVEL</div><div class="name">Level 7 — Scholar</div></div>
+          <div class="xp">1240 / 2600</div>
+          <div class="bar"><span></span></div>
+        </div>
+        <div class="sub">6 subjects · Gr 1–12 <span class="streak">🔥 4-day streak</span></div>
+        <div class="quick">
+          <span class="chip primary">Continue tutoring</span>
+          <span class="chip">Exam Prep</span>
+          <span class="chip">Past papers</span>
+        </div>
+        <div class="subject-cards">
+          <div class="sc s1">
+            <div class="live"></div>
+            <div class="glyph">M</div>
+            <p class="title">Mathematics</p>
+            <div class="meta">Gr 10 · Algebra · 8/12 topics</div>
+            <div class="progress"><span style="width:66%"></span></div>
+          </div>
+          <div class="sc s3">
+            <div class="glyph">P</div>
+            <p class="title">Physical Sciences</p>
+            <div class="meta">Gr 10 · Mechanics · 5/10 topics</div>
+            <div class="progress"><span style="width:50%"></span></div>
+          </div>
+          <div class="sc s4">
+            <div class="live"></div>
+            <div class="glyph">N</div>
+            <p class="title">Natural Sci &amp; Tech</p>
+            <div class="meta">Gr 5 · Energy · 7/9 topics</div>
+            <div class="progress"><span style="width:78%"></span></div>
+          </div>
+          <div class="sc s2">
+            <div class="glyph">E</div>
+            <p class="title">English HL</p>
+            <div class="meta">Gr 10 · Language · 6/8 topics</div>
+            <div class="progress"><span style="width:75%"></span></div>
+          </div>
+          <div class="sc s5">
+            <div class="glyph">📘</div>
+            <p class="title">isiXhosa HL</p>
+            <div class="meta">Gr 10 · Grammar · 4/6 topics</div>
+            <div class="progress"><span style="width:67%"></span></div>
+          </div>
+          <div class="sc s6">
+            <div class="glyph">🔢</div>
+            <p class="title">Maths Literacy</p>
+            <div class="meta">Gr 10 · Finance · 3/6 topics</div>
+            <div class="progress"><span style="width:50%"></span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><div class="icon"></div>Home</div>
+          <div class="tab"><div class="icon"></div>Tutor</div>
+          <div class="tab"><div class="icon"></div>Prep</div>
+          <div class="tab"><div class="icon"></div>Profile</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 4 — Exam Prep: Past Papers -->
+    <div class="phone">
+      <div class="screen prep">
+        <div class="status"><span>9:41</span><span class="right">·· 5G · 100%</span></div>
+        <div class="topbar">
+          <h2>Exam Prep</h2>
+          <span style="font:11px/1 var(--mono);color:var(--muted);display:flex;align-items:center;gap:10px">🔥 4-day streak</span>
+        </div>
+        <div style="display:flex;gap:6px;padding:0 20px 6px;flex-shrink:0">
+          <span style="font:9px/1 var(--mono);padding:4px 10px;border-radius:999px;background:var(--ink);color:#f5efe4;letter-spacing:0.06em;cursor:pointer">All Grades</span>
+          <span style="font:9px/1 var(--mono);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted);letter-spacing:0.06em;cursor:pointer">Gr 1–3</span>
+          <span style="font:9px/1 var(--mono);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted);letter-spacing:0.06em;cursor:pointer">Gr 4–6</span>
+          <span style="font:9px/1 var(--mono);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted);letter-spacing:0.06em;cursor:pointer">Gr 7–9</span>
+          <span style="font:9px/1 var(--mono);padding:4px 10px;border-radius:999px;background:var(--line);color:var(--muted);letter-spacing:0.06em;cursor:pointer">Gr 10–12</span>
+        </div>
+        <div class="prep-mode">
+          <div class="mode active">Past Papers<span class="count">1,240+ available</span></div>
+          <div class="mode">Random Quiz<span class="count">AI generated</span></div>
+        </div>
+        <div class="paper-list">
+          <div class="header"><span>FET Phase · Grade 12</span><span>340 papers</span></div>
+          <div class="paper-item">
+            <div class="icon-box">M</div>
+            <div class="info"><div class="name">Mathematics Paper 1</div><div class="meta">Nov 2025 · Gr 12 · 150 marks</div></div>
+            <span class="badge">NEW</span>
+          </div>
+          <div class="paper-item">
+            <div class="icon-box">P</div>
+            <div class="info"><div class="name">Physical Sciences P1</div><div class="meta">Nov 2025 · Gr 12 · 150 marks</div></div>
+          </div>
+          <div class="paper-item">
+            <div class="icon-box">M</div>
+            <div class="info"><div class="name">Mathematics Paper 1</div><div class="meta">Nov 2024 · Gr 12 · 150 marks</div></div>
+          </div>
+          <div class="header" style="margin-top:6px"><span>Senior Phase · Grade 7–9</span><span>510 papers</span></div>
+          <div class="paper-item">
+            <div class="icon-box">M</div>
+            <div class="info"><div class="name">Mathematics</div><div class="meta">June 2025 · Gr 9 · 100 marks</div></div>
+            <span class="badge">NEW</span>
+          </div>
+          <div class="paper-item">
+            <div class="icon-box">N</div>
+            <div class="info"><div class="name">Natural Sciences</div><div class="meta">Nov 2024 · Gr 8 · 80 marks</div></div>
+          </div>
+          <div class="header" style="margin-top:6px"><span>Foundation &amp; Intersen Phase · Gr 1–6</span><span>390 papers</span></div>
+          <div class="paper-item">
+            <div class="icon-box">📖</div>
+            <div class="info"><div class="name">Mathematics</div><div class="meta">Nov 2024 · Gr 6 · 60 marks</div></div>
+          </div>
+          <div class="paper-item">
+            <div class="icon-box">📖</div>
+            <div class="info"><div class="name">English Home Language</div><div class="meta">Nov 2024 · Gr 4 · 50 marks</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone 5 — Interactive Question + AI Feedback -->
+    <div class="phone">
+      <div class="screen iq">
+        <div class="status"><span>9:41</span><span class="right">·· 5G · 100%</span></div>
+        <div class="topbar"><div class="back">←</div><span class="src">Mathematics P1 · Nov 2024 · Q3</span></div>
+
+        <div class="pdf-preview">
+          <div class="page">
+            <div style="font:600 12px/19px var(--sans);color:var(--ink);margin-bottom:8px">QUESTION 3</div>
+            <div>Solve for x in each of the following:</div>
+            <div>3.1 &nbsp; 2x² − 5x − 3 = 0 &nbsp;&nbsp;&nbsp;&nbsp; (4)</div>
+            <div>3.2 &nbsp; x² − 5x − 6 = 0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (3)</div>
+            <div>3.3 &nbsp; x² + 4x + 4 = 0 &nbsp;&nbsp;&nbsp;&nbsp; (2)</div>
+            <div class="q-overlay">Click to answer 3.1 →</div>
+          </div>
+        </div>
+
+        <div class="q-panel">
+          <div class="q-label">QUESTION 3.1 · 4 MARKS</div>
+          <div class="q-text">Solve for x: 2x² − 5x − 3 = 0</div>
+          <div class="answer-input">
+            <textarea placeholder="Type your working and answer here…">x = 3, x = -½</textarea>
+            <div class="submit">→</div>
+          </div>
+          <div class="feedback incorrect">
+            <div class="head">✕ Not quite — common mistake</div>
+            <p style="margin-top:6px;color:var(--muted);font-size:13px">You factored incorrectly. The correct factorisation is (2x + 1)(x − 3) = 0, giving x = 3 <i>or</i> x = −½. Watch the signs when you split the middle term.</p>
+            <div class="actions">
+              <div class="btn redo">Redo now</div>
+              <div class="btn later">Later</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-stats">
+          <span class="stat">📊 <span class="num">3/12</span> completed</span>
+          <span class="stat">✓ <span class="num">2</span> correct</span>
+          <span class="stat">✕ <span class="num">1</span> incorrect</span>
+          <span class="stat">+40 XP this question</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

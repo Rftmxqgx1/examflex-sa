@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ScheduleModule } from "@nestjs/schedule";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { OmniHarvestController } from "./omni-harvest.controller";
 import { OmniHarvestService } from "./omni-harvest.service";
 import { WigoloService } from "./wigolo.service";
@@ -12,7 +12,7 @@ import { HarvestLog } from "./entities/harvest-log.entity";
 @Module({
   imports: [
     TypeOrmModule.forFeature([HarvestSource, HarvestJob, HarvestedItem, HarvestLog]),
-    ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot({ throttlers: [{ ttl: 60000, limit: 60 }] }),
   ],
   controllers: [OmniHarvestController],
   providers: [OmniHarvestService, WigoloService],

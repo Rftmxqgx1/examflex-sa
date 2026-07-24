@@ -70,8 +70,8 @@ export class OmniHarvestService {
     const defaults: Partial<HarvestSource>[] = [
       {
         name: "testpapers.co.za", sourceType: "testpapers",
-        baseUrl: "https://www.testpapers.co.za", description: "SA exam papers repository (Gr 10-12, NSC + province)",
-        gradeRange: [10, 11, 12], rateLimitDelayMs: 1500, timeoutMs: 30000, maxRetries: 3,
+        baseUrl: "https://www.testpapers.co.za", description: "SA exam papers repository (Gr 1-12, NSC + province)",
+        gradeRange: [1,2,3,4,5,6,7,8,9,10,11,12], rateLimitDelayMs: 1500, timeoutMs: 30000, maxRetries: 3,
         config: { priorityYears: [2024, 2023, 2022, 2021, 2020], parseDriveFolders: true },
       },
       {

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamFlex SA — South Africa's Intelligent NSC Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0A1124;
+  --bg-deep: #050A16;
+  --surface: #0F1A2E;
+  --surface-elev: #142238;
+  --cyan: #00E5FF;
+  --orange: #FF9100;
+  --white: #FFFFFF;
+  --text-sec: #8B9DC3;
+  --text-muted: #5A6B8A;
+  --success: #00E676;
+  --error: #FF5252;
+  --warning: #FFD740;
+  --border: rgba(0,229,255,0.2);
+  --card-bg: rgba(14,27,61,0.6);
+  --radius: 16px;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+}
+.circuit {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0v60M0 30h60' stroke='%2300E5FF' stroke-width='0.5' fill='none' opacity='0.05'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+a { text-decoration: none; }
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(0,229,255,0.12), transparent 70%);
+  top: -200px; right: -200px;
+  animation: drift 8s ease-in-out infinite alternate;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,145,0,0.08), transparent 70%);
+  bottom: -150px; left: -150px;
+  animation: drift 10s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  0% { transform: translate(0,0) scale(1); }
+  100% { transform: translate(40px,-30px) scale(1.1); }
+}
+.hero-content { position: relative; z-index: 2; max-width: 800px; }
+.hero h1 {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.8s ease-out;
+}
+.hero h1 span { background: linear-gradient(135deg, #00E5FF, #00B8D4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--text-sec);
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto; margin-right: auto;
+  animation: fadeUp 0.8s ease-out 0.15s both;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgba(0,229,255,0.3);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s ease-out 0s both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cta-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.8s ease-out 0.3s both; }
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2.5rem;
+  background: var(--cyan);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 0 25px rgba(0,229,255,0.4);
+}
+.cta-primary:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(0,229,255,0.6); }
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  background: transparent;
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-decoration: none;
+}
+.cta-secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* Nav */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1rem 2rem;
+  background: rgba(10,17,36,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0,229,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+.nav-logo-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00E5FF, #00B8D4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(0,229,255,0.3);
+}
+.nav-logo-icon svg { width: 22px; height: 22px; color: #0A1124; }
+.nav-logo-text { font-weight: 700; font-size: 1.125rem; color: var(--white); }
+.nav-logo-sub { font-size: 0.65rem; color: var(--cyan); letter-spacing: 0.05em; text-transform: uppercase; display: block; margin-top: -2px; }
+.nav-links { display: flex; gap: 1.5rem; align-items: center; }
+.nav-links a { color: var(--text-sec); text-decoration: none; font-size: 0.8125rem; font-weight: 500; transition: color 0.2s; }
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  padding: 0.5rem 1.25rem;
+  background: var(--cyan);
+  color: var(--bg) !important;
+  font-weight: 700 !important;
+  border-radius: 100px;
+  transition: all 0.25s !important;
+  box-shadow: 0 0 12px rgba(0,229,255,0.3);
+}
+.nav-cta:hover { box-shadow: 0 0 25px rgba(0,229,255,0.5); transform: translateY(-1px); }
+
+/* Section styles */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 0.75rem;
+}
+.section-label::before {
+  content: '';
+  width: 24px; height: 1.5px;
+  background: var(--cyan);
+}
+.section-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--white);
+}
+.section-sub {
+  color: var(--text-sec);
+  font-size: 1rem;
+  max-width: 560px;
+}
+.card {
+  background: rgba(14,27,61,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+.card:hover { border-color: rgba(0,229,255,0.4); box-shadow: 0 0 20px rgba(0,229,255,0.15); transform: translateY(-2px); }
+
+/* Stats */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; max-width: 900px; margin: 0 auto; }
+.stat-card {
+  background: rgba(14,27,61,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(0,229,255,0.15); }
+.stat-icon { width: 40px; height: 40px; margin: 0 auto 0.75rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+.stat-val { font-size: 1.75rem; font-weight: 700; }
+.stat-label { font-size: 0.8125rem; color: var(--text-sec); }
+
+/* Feature Grid */
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; max-width: 1000px; margin: 0 auto; }
+.feature-card {
+  background: rgba(14,27,61,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  transition: all 0.3s;
+  cursor: pointer;
+  display: block;
+  color: inherit;
+}
+.feature-card:hover { border-color: rgba(0,229,255,0.4); box-shadow: 0 0 20px rgba(0,229,255,0.15); transform: translateY(-3px); }
+.feature-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; }
+.feature-card h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+.feature-card p { font-size: 0.875rem; color: var(--text-sec); line-height: 1.6; }
+
+/* Phone Frame */
+.phone-showcase { padding: 4rem 1rem; position: relative; overflow: hidden; }
+.phone-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(0,229,255,0.06), transparent 60%);
+}
+.phone-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.phone-frame {
+  width: 320px;
+  background: var(--bg-deep);
+  border-radius: 40px;
+  border: 2px solid rgba(0,229,255,0.15);
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,229,255,0.05);
+  transition: all 0.4s;
+  flex-shrink: 0;
+  display: block;
+  color: inherit;
+}
+.phone-frame:hover { transform: translateY(-8px); box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 30px rgba(0,229,255,0.1); }
+.phone-notch {
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 24px;
+  background: var(--bg-deep);
+  border-radius: 0 0 16px 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.phone-notch::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #1a1a2e; border: 1px solid rgba(255,255,255,0.1); }
+.phone-notch::after { content: ''; width: 40px; height: 4px; border-radius: 2px; background: #1a1a2e; }
+.phone-screen {
+  padding: 32px 16px 20px;
+  min-height: 640px;
+  position: relative;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  color: var(--text-sec);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0,229,255,0.06);
+  margin-bottom: 12px;
+}
+.ph-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ph-title { font-size: 1.125rem; font-weight: 700; }
+.ph-sub { font-size: 0.7rem; color: var(--text-sec); }
+.ph-search { width: 100%; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--white); font-size: 0.75rem; font-family: inherit; outline: none; margin-bottom: 16px; }
+.ph-search:focus { border-color: var(--cyan); }
+.ph-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.ph-stat {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.ph-stat-val { font-size: 1.25rem; font-weight: 700; }
+.ph-stat-label { font-size: 0.6rem; color: var(--text-muted); margin-top: 2px; }
+.ph-progress-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.ph-progress-item:last-child { border-bottom: none; }
+.ph-progress-bar { flex: 1; height: 6px; background: var(--surface-elev); border-radius: 3px; overflow: hidden; }
+.ph-progress-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+.ph-progress-label { font-size: 0.7rem; min-width: 80px; color: var(--white); }
+.ph-progress-pct { font-size: 0.65rem; color: var(--text-sec); min-width: 30px; text-align: right; }
+.ph-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+.ph-badge-cyan { background: rgba(0,229,255,0.12); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.ph-badge-orange { background: rgba(255,145,0,0.12); color: var(--orange); border: 1px solid rgba(255,145,0,0.2); }
+.ph-badge-green { background: rgba(0,230,118,0.12); color: var(--success); border: 1px solid rgba(0,230,118,0.2); }
+.ph-paper {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.ph-paper:hover { border-color: rgba(0,229,255,0.3); }
+.ph-paper-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.ph-paper-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(0,229,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.85rem; }
+.ph-paper-title { font-size: 0.75rem; font-weight: 600; }
+.ph-paper-sub { font-size: 0.65rem; color: var(--text-sec); }
+.ph-paper-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.ph-paper-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04); font-size: 0.6rem; color: var(--text-muted); }
+.ph-ring { width: 80px; height: 80px; border-radius: 50%; position: relative; margin: 0 auto 12px; }
+.ph-ring svg { transform: rotate(-90deg); }
+.ph-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ph-ring-val { font-size: 1.25rem; font-weight: 700; }
+.ph-ring-label { font-size: 0.55rem; color: var(--text-muted); }
+.ph-topic-item { display: flex; align-items: center; gap: 8px; padding: 8px 0;}
+.ph-topic-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.ph-leaderboard-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; margin-bottom: 4px; background: rgba(255,255,255,0.02); }
+.ph-lb-rank { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 700; }
+.ph-lb-rank.gold { background: rgba(255,215,0,0.15); color: #FFD700; }
+.ph-lb-rank.silver { background: rgba(192,192,192,0.15); color: #C0C0C0; }
+.ph-lb-rank.bronze { background: rgba(205,127,50,0.15); color: #CD7F32; }
+.ph-lb-name { font-size: 0.75rem; font-weight: 500; flex: 1; }
+.ph-lb-score { font-size: 0.65rem; color: var(--text-sec); }
+.ph-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--cyan);
+  background: transparent;
+  color: var(--cyan);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ph-btn:hover { background: rgba(0,229,255,0.1); box-shadow: 0 0 15px rgba(0,229,255,0.2); }
+.ph-btn-solid {
+  background: var(--cyan);
+  border: 2px solid var(--cyan);
+  color: var(--bg);
+  box-shadow: 0 0 15px rgba(0,229,255,0.3);
+}
+.ph-btn-solid:hover { background: var(--cyan); box-shadow: 0 0 25px rgba(0,229,255,0.5); transform: translateY(-1px); }
+.ph-quiz-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  cursor: default;
+  transition: all 0.2s;
+}
+.ph-quiz-card:hover { border-color: rgba(0,229,255,0.3); }
+.phone-label {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-sec);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Feature Detail Cards */
+.detail-strip { padding: 4rem 2rem; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; max-width: 1000px; margin: 0 auto; }
+
+/* CTA Strip */
+.cta-strip {
+  padding: 5rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0,229,255,0.08), transparent 60%);
+}
+.cta-strip h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 800; margin-bottom: 1rem; position: relative; z-index: 2; }
+.cta-strip p { color: var(--text-sec); margin-bottom: 2rem; position: relative; z-index: 2; }
+
+/* Footer */
+.footer {
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--cyan); }
+
+/* Detail feature sections */
+.feature-detail { padding: 4rem 2rem; }
+.feature-detail-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 3rem; align-items: center;
+}
+.feature-detail-inner.reverse { direction: rtl; }
+.feature-detail-inner.reverse > * { direction: ltr; }
+.feature-detail-text h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+.feature-detail-text p { font-size: 0.9rem; color: var(--text-sec); line-height: 1.7; margin-bottom: 1rem; }
+.feature-detail-list { list-style: none; padding: 0; }
+.feature-detail-list li {
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--text-sec);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.feature-detail-list li::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  flex-shrink: 0;
+}
+.feature-visual {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.feature-visual-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.float { animation: float 6s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+section { opacity: 0; transform: translateY(30px); animation: sectionIn 0.8s ease-out forwards; }
+section:nth-child(2) { animation-delay: 0.1s; }
+section:nth-child(3) { animation-delay: 0.2s; }
+section:nth-child(4) { animation-delay: 0.3s; }
+section:nth-child(5) { animation-delay: 0.4s; }
+section:nth-child(6) { animation-delay: 0.5s; }
+@keyframes sectionIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <div>
+      <span class="nav-logo-text">ExamFlex</span>
+      <span class="nav-logo-sub">South Africa</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#showcase">Preview</a>
+    <a href="/exam-papers">Papers</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/login">Sign In</a>
+    <a href="/register" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      South Africa's Intelligent NSC Platform
+    </div>
+    <h1>Future Ready<br><span>Learning</span></h1>
+    <p>AI-powered exam preparation for South African students. Smarter prep, better results — built for the NSC curriculum. Master every subject with confidence.</p>
+    <div class="cta-group">
+      <a href="/register" class="cta-primary">
+        Start Learning Free
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#showcase" class="cta-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Watch Demo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="detail-strip">
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-icon" style="background:rgba(0,229,255,0.1);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-val">50K+</div><div class="stat-label">Students</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:rgba(0,229,255,0.1);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><div class="stat-val">500+</div><div class="stat-label">Schools</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:rgba(255,145,0,0.1);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9100" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div class="stat-val">100K+</div><div class="stat-label">Questions</div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:rgba(0,230,118,0.1);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="stat-val">95%</div><div class="stat-label">Pass Rate</div></div>
+  </div>
+</section>
+
+<!-- Features Overview -->
+<section class="detail-strip" id="features" style="padding-top:0;">
+  <div style="text-align:center;margin-bottom:2.5rem;">
+    <div class="section-label" style="justify-content:center;">Features</div>
+    <h2 class="section-title">Everything You Need to Ace NSC</h2>
+    <p class="section-sub" style="margin:0 auto;">Four powerful tools designed to transform how you prepare for your final exams.</p>
+  </div>
+  <div class="feature-grid">
+    <a href="#ai-learning" class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,229,255,0.1);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3>AI-Powered Learning</h3>
+      <p>Adaptive questions that match your skill level with real-time feedback. Our AI tutor guides you through every concept.</p>
+    </a>
+    <a href="#analytics" class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,229,255,0.1);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      </div>
+      <h3>Precision Analytics</h3>
+      <p>Track mastery scores, readiness metrics, and performance heatmaps. Know exactly where to focus your study time.</p>
+    </a>
+    <a href="#papers" class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,145,0,0.1);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF9100" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h3>Past Papers</h3>
+      <p>Full NSC exam paper library with detailed memos. Search by subject, year, province, and exam type.</p>
+    </a>
+    <a href="#achievements" class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,145,0,0.1);">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF9100" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      </div>
+      <h3>Achievement System</h3>
+      <p>Earn badges, maintain streaks, and climb the national leaderboard. Stay motivated throughout your exam journey.</p>
+    </a>
+  </div>
+</section>
+
+<!-- AI Learning Detail -->
+<section class="feature-detail" id="ai-learning">
+  <div class="feature-detail-inner">
+    <div class="feature-detail-text">
+      <div class="section-label">AI-Powered Learning</div>
+      <h3>Adaptive Intelligence That Knows You</h3>
+      <p>Our AI engine analyzes your performance in real time, adjusting question difficulty and topic focus to match your unique learning curve. Every session is personalized.</p>
+      <ul class="feature-detail-list">
+        <li>Adaptive question selection based on your skill level</li>
+        <li>AI Tutor with natural language explanations</li>
+        <li>Instant feedback with step-by-step solutions</li>
+        <li>Weak topic detection and targeted practice</li>
+        <li>Available via the app or interactive web dashboard</li>
+      </ul>
+      <a href="/register" class="cta-primary" style="margin-top:1rem;display:inline-flex;">
+        Start Practicing
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-visual-icon">🧠</div>
+      <h4 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;">AI Tutor Session</h4>
+      <p style="font-size:0.85rem;color:var(--text-sec);margin-bottom:1rem;">Real-time adaptive questioning with the AI tutor</p>
+      <div style="background:var(--surface);border-radius:12px;padding:1rem;text-align:left;border:1px solid var(--border);">
+        <div style="font-size:0.7rem;color:var(--cyan);margin-bottom:0.5rem;">AI Tutor</div>
+        <div style="font-size:0.8rem;line-height:1.5;margin-bottom:0.75rem;">Let's solve a quadratic equation. What's the discriminant of 2x² + 5x - 12 = 0?</div>
+        <div style="display:flex;gap:0.5rem;">
+          <div style="padding:0.5rem 0.75rem;border-radius:8px;background:rgba(0,229,255,0.1);border:1px solid var(--border);font-size:0.75rem;">121</div>
+          <div style="padding:0.5rem 0.75rem;border-radius:8px;background:rgba(0,229,255,0.1);border:1px solid var(--border);font-size:0.75rem;">25</div>
+          <div style="padding:0.5rem 0.75rem;border-radius:8px;background:rgba(0,229,255,0.1);border:1px solid var(--border);font-size:0.75rem;">49</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Analytics Detail -->
+<section class="feature-detail" id="analytics" style="background:rgba(5,10,22,0.3);">
+  <div class="feature-detail-inner reverse">
+    <div class="feature-detail-text">
+      <div class="section-label">Precision Analytics</div>
+      <h3>Know Your Performance Inside Out</h3>
+      <p>Detailed analytics give you a crystal-clear picture of your strengths and weaknesses. Track readiness scores, topic mastery, and weekly progress across all subjects.</p>
+      <ul class="feature-detail-list">
+        <li>Readiness score and accuracy tracking</li>
+        <li>Topic-by-topic mastery heatmaps</li>
+        <li>Weekly performance trends and comparisons</li>
+        <li>National ranking and percentile insights</li>
+        <li>Personalized study recommendations</li>
+      </ul>
+      <a href="/register" class="cta-primary" style="margin-top:1rem;display:inline-flex;">
+        View Analytics
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-visual-icon">📊</div>
+      <h4 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;">Performance Dashboard</h4>
+      <p style="font-size:0.85rem;color:var(--text-sec);margin-bottom:1rem;">Real-time analytics overview</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;color:var(--cyan);">78%</div>
+          <div style="font-size:0.6rem;color:var(--text-muted);">Readiness</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;color:var(--success);">87%</div>
+          <div style="font-size:0.6rem;color:var(--text-muted);">Consistency</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;color:var(--orange);">#156</div>
+          <div style="font-size:0.6rem;color:var(--text-muted);">National Rank</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;">24/35</div>
+          <div style="font-size:0.6rem;color:var(--text-muted);">Topics Mastered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Past Papers Detail -->
+<section class="feature-detail" id="papers">
+  <div class="feature-detail-inner">
+    <div class="feature-detail-text">
+      <div class="section-label">Past Papers</div>
+      <h3>Complete NSC Paper Library</h3>
+      <p>Access thousands of NSC past exam papers with official memos from the Department of Basic Education. Search, filter, and download any paper from 2015 onwards.</p>
+      <ul class="feature-detail-list">
+        <li>All NSC subjects: Mathematics, Science, Languages, and more</li>
+        <li>Sortable by year, province, exam type, and language</li>
+        <li>Official memorandums included with every paper</li>
+        <li>Download optimized PDFs for offline practice</li>
+        <li>Automatically harvested and verified by OmniHarvest</li>
+      </ul>
+      <a href="/exam-papers" class="cta-primary" style="margin-top:1rem;display:inline-flex;">
+        Browse Papers
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-visual-icon">📚</div>
+      <h4 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;">Paper Library</h4>
+      <p style="font-size:0.85rem;color:var(--text-sec);margin-bottom:1rem;">Browse by subject, year, and type</p>
+      <div style="text-align:left;">
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;margin-bottom:0.5rem;border:1px solid var(--border);">
+          <div style="font-size:0.75rem;font-weight:600;">Mathematics Paper 1</div>
+          <div style="font-size:0.65rem;color:var(--text-sec);">2023 National · Algebra & Functions</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;margin-bottom:0.5rem;border:1px solid var(--border);">
+          <div style="font-size:0.75rem;font-weight:600;">Physical Sciences Paper 1</div>
+          <div style="font-size:0.65rem;color:var(--text-sec);">2023 National · Mechanics</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:0.75rem;border:1px solid var(--border);">
+          <div style="font-size:0.75rem;font-weight:600;">English Home Language Paper 1</div>
+          <div style="font-size:0.65rem;color:var(--text-sec);">2023 National · Comprehension</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Achievements Detail -->
+<section class="feature-detail" id="achievements" style="background:rgba(5,10,22,0.3);">
+  <div class="feature-detail-inner reverse">
+    <div class="feature-detail-text">
+      <div class="section-label">Achievement System</div>
+      <h3>Stay Motivated, Track Your Growth</h3>
+      <p>Gamified learning keeps you engaged. Earn achievement badges, maintain daily streaks, and compete on the national leaderboard to stay motivated throughout your exam preparation journey.</p>
+      <ul class="feature-detail-list">
+        <li>Achievement badges for milestones and mastery</li>
+        <li>Daily streak tracking to build consistent study habits</li>
+        <li>National leaderboard with weekly rankings</li>
+        <li>Performance celebrations and progress milestones</li>
+        <li>Share achievements with friends and teachers</li>
+      </ul>
+      <a href="/register" class="cta-primary" style="margin-top:1rem;display:inline-flex;">
+        Start Your Streak
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="feature-visual">
+      <div class="feature-visual-icon">🏆</div>
+      <h4 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;">Leaderboard</h4>
+      <p style="font-size:0.85rem;color:var(--text-sec);margin-bottom:1rem;">National top performers this week</p>
+      <div style="text-align:left;">
+        <div class="ph-leaderboard-item"><div class="ph-lb-rank gold">1</div><div class="ph-lb-name">Lwazi Mkhize</div><div class="ph-lb-score">15,420 pts</div></div>
+        <div class="ph-leaderboard-item"><div class="ph-lb-rank silver">2</div><div class="ph-lb-name">Amahle Nkosi</div><div class="ph-lb-score">14,850 pts</div></div>
+        <div class="ph-leaderboard-item"><div class="ph-lb-rank bronze">3</div><div class="ph-lb-name">Kairo Williams</div><div class="ph-lb-score">14,200 pts</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- App Screens Showcase -->
+<section class="phone-showcase" id="showcase">
+  <div style="text-align:center;margin-bottom:3rem;">
+    <div class="section-label" style="justify-content:center;">Live Preview</div>
+    <h2 class="section-title">The App Experience</h2>
+    <p class="section-sub" style="margin:0 auto;">Four core screens — built with precision and purpose. Click any screen to explore.</p>
+  </div>
+  <div class="phone-grid">
+    <a href="/dashboard" class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-status"><span>9:41</span><span>📶 76% 🔋</span></div>
+        <div class="ph-header">
+          <div><div class="ph-title">Dashboard</div><div class="ph-sub">Welcome back! Ready to ace your exams?</div></div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00E5FF,#00B8D4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#0A1124;">LK</div>
+        </div>
+        <div class="ph-stat-row">
+          <div class="ph-stat"><div class="ph-stat-val" style="color:var(--cyan);">78%</div><div class="ph-stat-label">Readiness</div></div>
+          <div class="ph-stat"><div class="ph-stat-val" style="color:var(--orange);">1,247</div><div class="ph-stat-label">Answered</div></div>
+          <div class="ph-stat"><div class="ph-stat-val" style="color:var(--success);">73%</div><div class="ph-stat-label">Accuracy</div></div>
+          <div class="ph-stat"><div class="ph-stat-val" style="color:var(--warning);">7</div><div class="ph-stat-label">Day Streak</div></div>
+        </div>
+        <div style="font-size:0.75rem;font-weight:600;margin-bottom:8px;">Subject Progress</div>
+        <div class="ph-progress-item">
+          <span class="ph-progress-label">Mathematics</span>
+          <div class="ph-progress-bar"><div class="ph-progress-fill" style="width:85%;background:var(--cyan);box-shadow:0 0 6px rgba(0,229,255,0.4);"></div></div>
+          <span class="ph-progress-pct">85%</span>
+        </div>
+        <div class="ph-progress-item">
+          <span class="ph-progress-label">Physical Sciences</span>
+          <div class="ph-progress-bar"><div class="ph-progress-fill" style="width:72%;background:var(--orange);box-shadow:0 0 6px rgba(255,145,0,0.4);"></div></div>
+          <span class="ph-progress-pct">72%</span>
+        </div>
+        <div class="ph-progress-item">
+          <span class="ph-progress-label">Life Sciences</span>
+          <div class="ph-progress-bar"><div class="ph-progress-fill" style="width:68%;background:var(--success);"></div></div>
+          <span class="ph-progress-pct">68%</span>
+        </div>
+        <div class="ph-progress-item" style="border-bottom:none;">
+          <span class="ph-progress-label">English</span>
+          <div class="ph-progress-bar"><div class="ph-progress-fill" style="width:91%;background:var(--error);box-shadow:0 0 6px rgba(255,82,82,0.4);"></div></div>
+          <span class="ph-progress-pct">91%</span>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <div style="flex:1;background:var(--surface);border-radius:12px;padding:12px;border:1px solid var(--border);">
+            <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:2px;">Upcoming</div>
+            <div style="font-size:0.7rem;font-weight:600;">Math Paper 1</div>
+            <div style="font-size:0.6rem;color:var(--text-sec);">Oct 15 · 12 days</div>
+          </div>
+          <div style="flex:1;background:var(--surface);border-radius:12px;padding:12px;border:1px solid var(--border);">
+            <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:2px;">Upcoming</div>
+            <div style="font-size:0.7rem;font-weight:600;">Physical Sciences</div>
+            <div style="font-size:0.6rem;color:var(--text-sec);">Oct 18 · 15 days</div>
+          </div>
+        </div>
+      </div>
+    </a>
+    <a href="/exam-papers" class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-status"><span>9:41</span><span>📶 76% 🔋</span></div>
+        <div class="ph-header">
+          <div><div class="ph-title">Exam Papers</div><div class="ph-sub">NSC past papers with memos</div></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B9DC3" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <input class="ph-search" placeholder="Search papers..." value="Mathematics">
+        <div style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;">
+          <span class="ph-badge ph-badge-cyan">Mathematics</span>
+          <span class="ph-badge ph-badge-cyan" style="opacity:0.6;">Science</span>
+          <span class="ph-badge ph-badge-cyan" style="opacity:0.6;">English</span>
+          <span class="ph-badge ph-badge-cyan" style="opacity:0.6;">+5</span>
+        </div>
+        <div class="ph-paper">
+          <div class="ph-paper-top">
+            <div class="ph-paper-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="ph-paper-title">Mathematics Paper 1</div><div class="ph-paper-sub">Algebra & Functions</div></div>
+          </div>
+          <div class="ph-paper-tags">
+            <span class="ph-badge ph-badge-cyan">2023</span>
+            <span class="ph-badge ph-badge-cyan">National</span>
+            <span class="ph-badge ph-badge-green">Memo</span>
+          </div>
+          <div class="ph-paper-bottom"><span>1,240 downloads</span><span style="display:flex;gap:6px;">👁 ⬇</span></div>
+        </div>
+        <div class="ph-paper">
+          <div class="ph-paper-top">
+            <div class="ph-paper-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="ph-paper-title">Mathematics Paper 2</div><div class="ph-paper-sub">Geometry & Trigonometry</div></div>
+          </div>
+          <div class="ph-paper-tags">
+            <span class="ph-badge ph-badge-cyan">2023</span>
+            <span class="ph-badge ph-badge-cyan">National</span>
+            <span class="ph-badge ph-badge-green">Memo</span>
+          </div>
+          <div class="ph-paper-bottom"><span>980 downloads</span><span style="display:flex;gap:6px;">👁 ⬇</span></div>
+        </div>
+        <div class="ph-paper">
+          <div class="ph-paper-top">
+            <div class="ph-paper-icon" style="background:rgba(255,145,0,0.1);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF9100" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div><div class="ph-paper-title">Physical Sciences Paper 1</div><div class="ph-paper-sub">Mechanics</div></div>
+          </div>
+          <div class="ph-paper-tags">
+            <span class="ph-badge ph-badge-orange">2023</span>
+            <span class="ph-badge ph-badge-orange">National</span>
+            <span class="ph-badge ph-badge-green">Memo</span>
+          </div>
+          <div class="ph-paper-bottom"><span>856 downloads</span><span style="display:flex;gap:6px;">👁 ⬇</span></div>
+        </div>
+      </div>
+    </a>
+    <a href="/dashboard" class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-status"><span>9:41</span><span>📶 76% 🔋</span></div>
+        <div class="ph-header">
+          <div><div class="ph-title">Analytics</div><div class="ph-sub">Track your performance</div></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B9DC3" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <span style="padding:6px 14px;border-radius:8px;font-size:0.65rem;font-weight:600;background:rgba(0,229,255,0.1);border:1px solid var(--cyan);color:var(--cyan);">Week</span>
+          <span style="padding:6px 14px;border-radius:8px;font-size:0.65rem;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text-sec);">Month</span>
+          <span style="padding:6px 14px;border-radius:8px;font-size:0.65rem;font-weight:600;background:var(--surface);border:1px solid var(--border);color:var(--text-sec);">All</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div class="ph-ring">
+            <svg width="80" height="80" viewBox="0 0 36 36">
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(0,229,255,0.12)" stroke-width="3"/>
+              <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#00E5FF" stroke-width="3" stroke-dasharray="69, 100" stroke-linecap="round" style="filter:drop-shadow(0 0 4px rgba(0,229,255,0.5));"/>
+            </svg>
+            <div class="ph-ring-text"><div class="ph-ring-val">69%</div><div class="ph-ring-label">Ready</div></div>
+          </div>
+          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+              <div style="font-size:0.85rem;font-weight:700;">12,450</div>
+              <div style="font-size:0.55rem;color:var(--text-muted);">Total Points</div>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+              <div style="font-size:0.85rem;font-weight:700;color:var(--orange);">#156</div>
+              <div style="font-size:0.55rem;color:var(--text-muted);">National Rank</div>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+              <div style="font-size:0.85rem;font-weight:700;color:var(--success);">87%</div>
+              <div style="font-size:0.55rem;color:var(--text-muted);">Consistency</div>
+            </div>
+            <div style="background:var(--surface);border-radius:8px;padding:8px;text-align:center;">
+              <div style="font-size:0.85rem;font-weight:700;">24/35</div>
+              <div style="font-size:0.55rem;color:var(--text-muted);">Topics</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:0.7rem;font-weight:600;margin-bottom:6px;">Topic Mastery</div>
+        <div class="ph-topic-item"><div class="ph-topic-dot" style="background:var(--success);"></div><span style="font-size:0.7rem;flex:1;">Algebra</span><span style="font-size:0.65rem;color:var(--success);font-weight:600;">92%</span></div>
+        <div class="ph-topic-item"><div class="ph-topic-dot" style="background:var(--cyan);"></div><span style="font-size:0.7rem;flex:1;">Calculus</span><span style="font-size:0.65rem;color:var(--cyan);font-weight:600;">78%</span></div>
+        <div class="ph-topic-item"><div class="ph-topic-dot" style="background:var(--orange);"></div><span style="font-size:0.7rem;flex:1;">Geometry</span><span style="font-size:0.65rem;color:var(--orange);font-weight:600;">85%</span></div>
+        <div class="ph-topic-item"><div class="ph-topic-dot" style="background:var(--warning);"></div><span style="font-size:0.7rem;flex:1;">Trigonometry</span><span style="font-size:0.65rem;color:var(--warning);font-weight:600;">71%</span></div>
+        <div class="ph-topic-item"><div class="ph-topic-dot" style="background:var(--error);"></div><span style="font-size:0.7rem;flex:1;">Statistics</span><span style="font-size:0.65rem;color:var(--error);font-weight:600;">65%</span></div>
+      </div>
+    </a>
+    <a href="/exam-papers" class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="phone-status"><span>9:41</span><span>📶 76% 🔋</span></div>
+        <div class="ph-header">
+          <div><div class="ph-title">Quick Quiz</div><div class="ph-sub">Mathematics · Algebra</div></div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:0.65rem;color:var(--text-sec);">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--warning);display:inline-block;"></span>
+            3/10
+          </div>
+        </div>
+        <div style="height:4px;background:var(--surface-elev);border-radius:2px;margin-bottom:20px;overflow:hidden;">
+          <div style="width:30%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--orange));border-radius:2px;"></div>
+        </div>
+        <div class="ph-quiz-card" style="border-color:rgba(0,229,255,0.3);">
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:4px;">Question 3 of 10</div>
+          <div style="font-size:0.85rem;font-weight:600;margin-bottom:14px;line-height:1.5;">Solve for x:<br><span style="font-family:serif;font-style:italic;">2x² + 5x - 12 = 0</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:0.75rem;cursor:default;">x = 4 or x = -1.5</div>
+            <div style="padding:10px 14px;border-radius:10px;border:2px solid var(--cyan);background:rgba(0,229,255,0.06);font-size:0.75rem;cursor:default;">x = 1.5 or x = -4 ✓</div>
+            <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:0.75rem;cursor:default;">x = 3 or x = -2</div>
+            <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:0.75rem;cursor:default;">x = 6 or x = -1</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:auto;">
+          <button class="ph-btn" style="flex:1;">Skip</button>
+          <button class="ph-btn ph-btn-solid" style="flex:1;">Next →</button>
+        </div>
+        <div style="margin-top:16px;border-top:1px solid rgba(255,255,255,0.04);padding-top:12px;">
+          <div style="font-size:0.6rem;color:var(--text-muted);margin-bottom:6px;">Leaderboard</div>
+          <div class="ph-leaderboard-item"><div class="ph-lb-rank gold">1</div><div class="ph-lb-name">Lwazi Mkhize</div><div class="ph-lb-score">15,420 pts</div></div>
+          <div class="ph-leaderboard-item"><div class="ph-lb-rank silver">2</div><div class="ph-lb-name">Amahle Nkosi</div><div class="ph-lb-score">14,850 pts</div></div>
+          <div class="ph-leaderboard-item"><div class="ph-lb-rank bronze">3</div><div class="ph-lb-name">Kairo Williams</div><div class="ph-lb-score">14,200 pts</div></div>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- API Status Banner -->
+<section class="detail-strip" style="padding:2rem;text-align:center;">
+  <div style="max-width:600px;margin:0 auto;">
+    <div style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;border-radius:100px;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.2);font-size:0.75rem;color:var(--success);margin-bottom:1rem;">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;animation:pulse 2s infinite;"></span>
+      All Systems Operational
+    </div>
+    <p style="font-size:0.85rem;color:var(--text-sec);">API endpoints available: Auth, Papers, Analytics, AI Tutor, Leaderboard, OmniHarvest, and more.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-strip">
+  <h2>The Ultimate Guide to<br>Acing Your Finals</h2>
+  <p style="max-width:500px;margin:0 auto 2rem;">Join thousands of students who are already future ready. South Africa's smartest NSC prep platform — start free today.</p>
+  <a href="/register" class="cta-primary" style="font-size:1rem;padding:1.125rem 3rem;">
+    Download the App Now
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div style="display:flex;align-items:center;gap:0.75rem;">
+    <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#00E5FF,#00B8D4);display:flex;align-items:center;justify-content:center;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A1124" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <span>ExamFlex-SA &copy; 2026</span>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="#features">Features</a>
+    <a href="/exam-papers">Papers</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/login">Sign In</a>
+    <a href="/register">Register</a>
+    <a href="/health" target="_blank">API Status</a>
+  </div>
+  <p>Powering the next generation of South African professionals</p>
+</footer>
+
+</body>
+</html>

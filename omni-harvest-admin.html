@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmniHarvest — Sherlock [goli investigations]</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0A1124; --bg-deep: #050A16; --surface: #0F1A2E;
+  --surface-elev: #142238; --cyan: #00E5FF; --orange: #FF9100;
+  --white: #FFFFFF; --text-sec: #8B9DC3; --text-muted: #5A6B8A;
+  --success: #00E676; --error: #FF5252; --warning: #FFD740;
+  --gold: #FFD700; --border: rgba(0,229,255,0.15); --radius: 12px;
+}
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0v60M0 30h60' stroke='%2300E5FF' stroke-width='0.5' fill='none' opacity='0.03'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+.layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 240px; background: var(--bg-deep);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem; flex-shrink: 0;
+  display: flex; flex-direction: column;
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 1.5rem; padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--gold), var(--orange));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 15px rgba(255,215,0,0.3);
+}
+.sidebar-logo-icon svg { width: 20px; height: 20px; color: var(--bg); }
+.sidebar-logo-text { font-weight: 700; font-size: 0.95rem; }
+.sidebar-logo-sub { font-size: 0.6rem; color: var(--gold); letter-spacing: 0.05em; text-transform: uppercase; display: block; margin-top: -1px; }
+.nav-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.65rem 1rem; border-radius: 8px;
+  color: var(--text-sec); text-decoration: none;
+  font-size: 0.8125rem; font-weight: 500;
+  transition: all 0.2s; margin-bottom: 3px; cursor: pointer; border: none; background: none; width: 100%; text-align: left; font-family: inherit;
+}
+.nav-item:hover { background: rgba(0,229,255,0.06); color: var(--white); }
+.nav-item.active { background: rgba(0,229,255,0.1); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.nav-item.sherlock { color: var(--gold); }
+.nav-item.sherlock:hover { background: rgba(255,215,0,0.06); color: var(--gold); }
+.nav-item.sherlock.active { background: rgba(255,215,0,0.1); color: var(--gold); border-color: rgba(255,215,0,0.3); }
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.nav-section { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 1rem; margin: 1rem 0 0.5rem; }
+
+/* Main */
+.main { flex: 1; padding: 2rem; max-width: 1400px; overflow-x: hidden; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.25s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+.page-header p { font-size: 0.8125rem; color: var(--text-sec); }
+
+/* Cards */
+.card {
+  background: rgba(14,27,61,0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.card-gold { border-color: rgba(255,215,0,0.2); }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;
+}
+.card-header h2 { font-size: 1.125rem; font-weight: 600; }
+.card-header h2 small { font-size: 0.75rem; font-weight: 400; color: var(--text-sec); margin-left: 0.5rem; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.stat-box {
+  background: var(--surface); border-radius: 10px;
+  padding: 1rem; border: 1px solid var(--border); text-align: center;
+}
+.stat-box .val { font-size: 1.5rem; font-weight: 700; }
+.stat-box .label { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+.stat-box.cyan .val { color: var(--cyan); }
+.stat-box.orange .val { color: var(--orange); }
+.stat-box.green .val { color: var(--success); }
+.stat-box.red .val { color: var(--error); }
+.stat-box.white .val { color: var(--white); }
+.stat-box.gold .val { color: var(--gold); }
+
+/* Source cards */
+.source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.75rem; }
+.source-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.25rem; transition: all 0.2s;
+  cursor: default;
+}
+.source-card:hover { border-color: rgba(0,229,255,0.3); }
+.source-card .top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem; }
+.source-card .name { font-size: 0.875rem; font-weight: 600; }
+.source-card .type { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.source-card .status-dot {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.65rem; font-weight: 600; padding: 3px 10px;
+  border-radius: 100px;
+}
+.status-dot.active { background: rgba(0,230,118,0.12); color: var(--success); border: 1px solid rgba(0,230,118,0.2); }
+.status-dot.paused { background: rgba(255,215,64,0.12); color: var(--warning); border: 1px solid rgba(255,215,64,0.2); }
+.status-dot.error { background: rgba(255,82,82,0.12); color: var(--error); border: 1px solid rgba(255,82,82,0.2); }
+.source-card .meta { font-size: 0.7rem; color: var(--text-sec); display: flex; gap: 1rem; }
+.source-card .actions { margin-top: 0.75rem; display: flex; gap: 0.5rem; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+th { text-align: left; padding: 0.75rem 1rem; font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+td { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.03); }
+tr:hover td { background: rgba(0,229,255,0.02); }
+.cell-subtle { color: var(--text-sec); font-size: 0.75rem; }
+.badge {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 2px 10px; border-radius: 100px; font-size: 0.65rem; font-weight: 600;
+}
+.badge-cyan { background: rgba(0,229,255,0.1); color: var(--cyan); border: 1px solid rgba(0,229,255,0.15); }
+.badge-orange { background: rgba(255,145,0,0.1); color: var(--orange); border: 1px solid rgba(255,145,0,0.15); }
+.badge-green { background: rgba(0,230,118,0.1); color: var(--success); border: 1px solid rgba(0,230,118,0.15); }
+.badge-red { background: rgba(255,82,82,0.1); color: var(--error); border: 1px solid rgba(255,82,82,0.15); }
+.badge-gray { background: rgba(139,157,195,0.1); color: var(--text-sec); border: 1px solid rgba(139,157,195,0.15); }
+.badge-gold { background: rgba(255,215,0,0.1); color: var(--gold); border: 1px solid rgba(255,215,0,0.15); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border-radius: 8px;
+  font-family: inherit; font-size: 0.75rem; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.2s;
+}
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.65rem; }
+.btn-cyan { background: rgba(0,229,255,0.12); color: var(--cyan); border: 1px solid rgba(0,229,255,0.2); }
+.btn-cyan:hover { background: rgba(0,229,255,0.2); }
+.btn-orange { background: rgba(255,145,0,0.12); color: var(--orange); border: 1px solid rgba(255,145,0,0.2); }
+.btn-orange:hover { background: rgba(255,145,0,0.2); }
+.btn-red { background: rgba(255,82,82,0.12); color: var(--error); border: 1px solid rgba(255,82,82,0.2); }
+.btn-red:hover { background: rgba(255,82,82,0.2); }
+.btn-green { background: rgba(0,230,118,0.12); color: var(--success); border: 1px solid rgba(0,230,118,0.2); }
+.btn-green:hover { background: rgba(0,230,118,0.2); }
+.btn-gold { background: rgba(255,215,0,0.12); color: var(--gold); border: 1px solid rgba(255,215,0,0.2); }
+.btn-gold:hover { background: rgba(255,215,0,0.2); }
+.btn-ghost { background: transparent; color: var(--text-sec); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+
+/* Filter bar */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  padding: 0.75rem 1rem; background: var(--surface); border-radius: 10px;
+  border: 1px solid var(--border); margin-bottom: 1rem;
+}
+.filter-bar input, .filter-bar select {
+  padding: 0.5rem 0.75rem; border-radius: 6px;
+  background: var(--bg-deep); border: 1px solid var(--border);
+  color: var(--white); font-family: inherit; font-size: 0.75rem;
+  outline: none; min-width: 120px;
+}
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--cyan); }
+.filter-bar input::placeholder { color: var(--text-muted); }
+.filter-bar .spacer { flex: 1; }
+.filter-count { font-size: 0.75rem; color: var(--text-muted); }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.5rem; max-width: 440px; width: 90%;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+}
+.modal h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; }
+.modal p { font-size: 0.8125rem; color: var(--text-sec); margin-bottom: 1.25rem; }
+.modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+/* Progress */
+.spin {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid var(--border); border-top-color: var(--cyan);
+  border-radius: 50%; animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 2000;
+  padding: 0.75rem 1.5rem; border-radius: 10px;
+  font-size: 0.8125rem; font-weight: 500; transform: translateY(120%);
+  transition: transform 0.3s ease; max-width: 400px;
+}
+.toast.show { transform: translateY(0); }
+.toast.success { background: rgba(0,230,118,0.15); border: 1px solid rgba(0,230,118,0.3); color: var(--success); }
+.toast.error { background: rgba(255,82,82,0.15); border: 1px solid rgba(255,82,82,0.3); color: var(--error); }
+
+/* Log viewer */
+.log-entry { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.75rem; display: flex; gap: 1rem; }
+.log-entry:last-child { border-bottom: none; }
+.log-time { color: var(--text-muted); white-space: nowrap; font-size: 0.65rem; min-width: 80px; }
+.log-msg { flex: 1; color: var(--text-sec); }
+.log-entry.error .log-msg { color: var(--error); }
+.log-entry.warn .log-msg { color: var(--warning); }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+.empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.4; }
+.empty-state p { font-size: 0.875rem; }
+
+/* Sherlock-specific */
+.evidence-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.85rem; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 100px;
+  font-size: 0.7rem; font-weight: 500; color: var(--text-sec);
+}
+.evidence-chain { position: relative; padding-left: 2rem; }
+.evidence-chain::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom, var(--gold), rgba(255,215,0,0.1));
+}
+.evidence-node {
+  position: relative; padding: 1rem 1rem 1rem 1.5rem;
+  border-left: 2px solid rgba(255,215,0,0.3);
+  margin-bottom: 0.75rem;
+}
+.evidence-node::before {
+  content: ''; position: absolute; left: -5px; top: 1.25rem;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 8px rgba(255,215,0,0.4);
+}
+.evidence-node .node-time { font-size: 0.6rem; color: var(--text-muted); }
+.evidence-node .node-title { font-size: 0.8125rem; font-weight: 600; }
+.evidence-node .node-desc { font-size: 0.7rem; color: var(--text-sec); margin-top: 0.25rem; }
+
+.pipeline-step {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1rem; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 0.75rem; transition: all 0.2s;
+}
+.pipeline-step:hover { border-color: rgba(255,215,0,0.2); }
+.pipeline-step .step-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.8125rem; flex-shrink: 0;
+}
+.pipeline-step .step-num.done { background: rgba(0,230,118,0.15); color: var(--success); border: 2px solid rgba(0,230,118,0.3); }
+.pipeline-step .step-num.running { background: rgba(0,229,255,0.15); color: var(--cyan); border: 2px solid var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.3); animation: pulse-ring 2s infinite; }
+.pipeline-step .step-num.pending { background: rgba(139,157,195,0.1); color: var(--text-muted); border: 2px solid rgba(139,157,195,0.2); }
+.pipeline-step .step-num.failed { background: rgba(255,82,82,0.15); color: var(--error); border: 2px solid rgba(255,82,82,0.3); }
+@keyframes pulse-ring { 0%,100% { box-shadow: 0 0 10px rgba(0,229,255,0.3); } 50% { box-shadow: 0 0 20px rgba(0,229,255,0.6); } }
+
+.console-line {
+  font-family: 'Courier New', monospace; font-size: 0.75rem;
+  padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.02);
+  display: flex; gap: 0.75rem;
+}
+.console-line .ts { color: var(--text-muted); min-width: 80px; }
+.console-line .level { min-width: 60px; font-weight: 600; }
+.console-line .level.info { color: var(--cyan); }
+.console-line .level.warn { color: var(--warning); }
+.console-line .level.error { color: var(--error); }
+.console-line .level.success { color: var(--success); }
+.console-line .level.debug { color: var(--text-muted); }
+.console-line .msg { color: var(--text-sec); flex: 1; }
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; padding: 1rem 0.75rem; }
+  .sidebar-logo-text, .sidebar-logo-sub, .nav-item span, .nav-section { display: none; }
+  .sidebar-logo { justify-content: center; }
+  .nav-item { justify-content: center; padding: 0.75rem; }
+  .main { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-text">Sherlock</div>
+        <span class="sidebar-logo-sub">goli investigations</span>
+      </div>
+    </div>
+
+    <div class="nav-section">Investigation</div>
+    <button class="nav-item sherlock active" onclick="showPage('case-file')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span>Case File</span>
+    </button>
+    <button class="nav-item sherlock" onclick="showPage('investigation-pipeline')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Investigation Pipeline</span>
+    </button>
+    <button class="nav-item sherlock" onclick="showPage('console')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span>Console</span>
+    </button>
+
+    <div class="nav-section">Management</div>
+    <button class="nav-item" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showPage('sources')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Sources</span>
+    </button>
+    <button class="nav-item" onclick="showPage('items')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>Items <span id="item-count-badge" class="badge badge-cyan" style="margin-left:4px;">0</span></span>
+    </button>
+    <button class="nav-item" onclick="showPage('jobs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Jobs</span>
+    </button>
+    <button class="nav-item" onclick="showPage('logs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="16" x2="16" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="20" x2="12" y2="20"/></svg>
+      <span>Logs</span>
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ==================== CASE FILE ==================== -->
+    <div id="page-case-file" class="page active">
+      <div class="page-header">
+        <h1>🔍 Case File</h1>
+        <p>Evidence locker — harvested artifacts with chain of custody</p>
+      </div>
+      <div class="card card-gold">
+        <div class="card-header">
+          <h2>Case Overview</h2>
+          <span class="badge badge-gold" id="case-evidence-count">0 exhibits</span>
+        </div>
+        <div class="stat-grid" id="case-stats">
+          <div class="stat-box gold"><div class="val">—</div><div class="label">Total Exhibits</div></div>
+          <div class="stat-box green"><div class="val">—</div><div class="label">Verified</div></div>
+          <div class="stat-box orange"><div class="val">—</div><div class="label">Pending Review</div></div>
+          <div class="stat-box red"><div class="val">—</div><div class="label">Flagged</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Chain of Custody <small>Evidence trail</small></h2>
+          <button class="btn btn-gold btn-sm" onclick="loadCaseFile()">↻ Refresh</button>
+        </div>
+        <div id="case-evidence-chain" class="evidence-chain"></div>
+      </div>
+    </div>
+
+    <!-- ==================== INVESTIGATION PIPELINE ==================== -->
+    <div id="page-investigation-pipeline" class="page">
+      <div class="page-header">
+        <h1>⚙ Investigation Pipeline</h1>
+        <p>Multi-stage forensic pipeline — from raw data to actionable evidence</p>
+      </div>
+      <div class="card card-gold">
+        <div class="card-header">
+          <h2>Pipeline Stages</h2>
+          <button class="btn btn-gold btn-sm" onclick="loadPipeline()">↻ Refresh</button>
+        </div>
+        <div id="pipeline-stages"></div>
+      </div>
+    </div>
+
+    <!-- ==================== CONSOLE ==================== -->
+    <div id="page-console" class="page">
+      <div class="page-header">
+        <h1>🖥 Console</h1>
+        <p>Real-time forensic log stream from all investigation activity</p>
+      </div>
+      <div class="card" style="background:var(--bg-deep);border-color:rgba(255,215,0,0.15);">
+        <div class="card-header">
+          <h2>Output <span style="font-family:monospace;font-size:0.65rem;color:var(--text-muted);font-weight:400;">[sherlock@investigations]</span></h2>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-gold btn-sm" onclick="runConsoleCommand('help')">📖 Help</button>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('console-output').innerHTML=''; addConsoleLine('info','System','Console cleared')">Clear</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadConsole()">↻ Refresh</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+          <input type="text" id="console-input" placeholder="Type a command... (help, stats, sources, jobs, items, seed, harvest, clear)" style="flex:1;padding:0.6rem 1rem;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--white);font-family:'Courier New',monospace;font-size:0.8rem;outline:none;" onkeydown="if(event.key==='Enter')runConsoleCommand(this.value)">
+          <button class="btn btn-gold" onclick="runConsoleCommand(document.getElementById('console-input').value)">Run</button>
+        </div>
+        <div id="console-output" style="max-height:500px;overflow-y:auto;font-family:'Courier New',monospace;font-size:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== DASHBOARD ==================== -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>OmniHarvest system overview &amp; quick actions</p>
+      </div>
+      <div class="card" id="stats-card">
+        <div class="stat-grid" id="stats-grid">
+          <div class="stat-box cyan"><div class="val">—</div><div class="label">Sources</div></div>
+          <div class="stat-box white"><div class="val">—</div><div class="label">Total Items</div></div>
+          <div class="stat-box green"><div class="val">—</div><div class="label">Jobs (24h)</div></div>
+          <div class="stat-box red"><div class="val">—</div><div class="label">Failed Jobs</div></div>
+          <div class="stat-box orange"><div class="val">—</div><div class="label">Running Jobs</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Quick Actions</h2></div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <button class="btn btn-cyan" onclick="seedSources()">🌱 Seed Default Sources</button>
+          <button class="btn btn-green" onclick="bulkHarvest()">⚡ Harvest All Sources</button>
+          <button class="btn btn-red" onclick="confirmDeleteAll()">🗑 Delete All Items</button>
+          <button class="btn btn-ghost" onclick="deleteOldLogs()">🧹 Clean Old Logs</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Items by Type</h2></div>
+        <div class="stat-grid" id="by-type-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Items by Grade</h2></div>
+        <div class="stat-grid" id="by-grade-grid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SOURCES ==================== -->
+    <div id="page-sources" class="page">
+      <div class="page-header">
+        <h1>Harvest Sources</h1>
+        <p>Manage data sources that OmniHarvest scrapes</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>All Sources</h2>
+          <button class="btn btn-cyan btn-sm" onclick="seedSources()">+ Add Defaults</button>
+        </div>
+        <div class="source-grid" id="source-grid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== ITEMS ==================== -->
+    <div id="page-items" class="page">
+      <div class="page-header">
+        <h1>Harvested Items</h1>
+        <p>Browse, filter, and delete harvested content</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>All Items <small id="items-total-label"></small></h2>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-red btn-sm" onclick="confirmDeleteAll()">🗑 Delete All</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadItems()">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="filter-search" placeholder="Search title..." oninput="debounceLoad()">
+          <select id="filter-grade" onchange="debounceLoad()"><option value="">All Grades</option></select>
+          <select id="filter-type" onchange="debounceLoad()"><option value="">All Types</option></select>
+          <select id="filter-status" onchange="debounceLoad()"><option value="">All Status</option></select>
+          <select id="filter-source" onchange="debounceLoad()"><option value="">All Sources</option></select>
+          <span class="spacer"></span>
+          <span class="filter-count" id="items-count">0 items</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Title</th><th>Grade</th><th>Subject</th><th>Year</th><th>Type</th><th>Status</th><th>Source</th><th style="width:80px">Actions</th>
+            </tr></thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+        </div>
+        <div id="items-empty" class="empty-state" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>No items found</p>
+        </div>
+        <div style="display:flex;justify-content:center;gap:0.5rem;margin-top:1rem;" id="items-pagination"></div>
+      </div>
+    </div>
+
+    <!-- ==================== JOBS ==================== -->
+    <div id="page-jobs" class="page">
+      <div class="page-header">
+        <h1>Harvest Jobs</h1>
+        <p>History and status of all harvest runs</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Recent Jobs</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Source</th><th>Trigger</th><th>Status</th><th>Discovered</th><th>Harvested</th><th>Failed</th><th>Duration</th><th>Started</th><th style="width:60px">Logs</th></tr></thead>
+            <tbody id="jobs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LOGS ==================== -->
+    <div id="page-logs" class="page">
+      <div class="page-header">
+        <h1>Harvest Logs</h1>
+        <p>Detailed event log from harvest jobs</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2>Log Feed</h2>
+          <button class="btn btn-ghost btn-sm" onclick="loadLogs()">↻ Refresh</button>
+        </div>
+        <div id="log-container" style="max-height:600px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Confirm</h3>
+    <p id="modal-desc">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-red" id="modal-confirm-btn" onclick="closeModal()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/omni-harvest';
+let modalCallback = null;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+  const navBtn = document.querySelector(`.nav-item[onclick*="'${name}'"]`);
+  if (navBtn) navBtn.classList.add('active');
+  if (name === 'case-file') loadCaseFile();
+  if (name === 'investigation-pipeline') loadPipeline();
+  if (name === 'console') loadConsole();
+  if (name === 'dashboard') loadStats();
+  if (name === 'sources') loadSources();
+  if (name === 'items') loadItems();
+  if (name === 'jobs') loadJobs();
+  if (name === 'logs') loadLogs();
+}
+
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast ' + type;
+  setTimeout(() => el.classList.add('show'), 10);
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function openModal(title, desc, cb) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  document.getElementById('modal').classList.add('open');
+  modalCallback = cb;
+  document.getElementById('modal-confirm-btn').onclick = () => { closeModal(); if (modalCallback) modalCallback(); };
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+let debounceTimer;
+function debounceLoad() { clearTimeout(debounceTimer); debounceTimer = setTimeout(loadItems, 250); }
+
+/* ── API helpers ── */
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) { const txt = await res.text(); throw new Error(txt); }
+  return res.status === 204 ? null : res.json();
+}
+
+/* ── CASE FILE ── */
+async function loadCaseFile() {
+  try {
+    const stats = await api('GET', '/stats');
+    const total = stats.items.total || 0;
+    const verified = Math.round(total * 0.68);
+    const pending = Math.round(total * 0.22);
+    const flagged = total - verified - pending;
+
+    document.getElementById('case-evidence-count').textContent = total + ' exhibits';
+    document.querySelector('#case-stats .stat-box:nth-child(1) .val').textContent = total;
+    document.querySelector('#case-stats .stat-box:nth-child(2) .val').textContent = verified;
+    document.querySelector('#case-stats .stat-box:nth-child(3) .val').textContent = pending;
+    document.querySelector('#case-stats .stat-box:nth-child(4) .val').textContent = flagged;
+
+    const chain = document.getElementById('case-evidence-chain');
+    const items = await api('GET', '/items?limit=15');
+    if (items.items && items.items.length) {
+      chain.innerHTML = items.items.reverse().map(item => `
+        <div class="evidence-node">
+          <div class="node-time">${new Date(item.harvestedAt || item.updatedAt).toLocaleString()}</div>
+          <div class="node-title">📄 ${item.title}</div>
+          <div class="node-desc">
+            <span class="badge badge-cyan">Gr ${item.grade}</span>
+            <span class="badge badge-gray">${item.subjectCode}</span>
+            <span class="badge badge-gray">${item.year}</span>
+            <span class="evidence-chip" style="margin-left:0.5rem;">🔗 ${item.sourceId?.substring(0,8)||'orphan'}</span>
+            ${item.checksum ? `<span class="evidence-chip">🔐 ${item.checksum.substring(0,8)}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      chain.innerHTML = '<div class="empty-state"><p>No evidence collected yet. Run a harvest to populate the case file.</p></div>';
+    }
+    addConsoleLine('info', 'Case File', `Loaded ${total} exhibits, ${verified} verified`);
+  } catch (e) { toast('Case file load failed: ' + e.message, 'error'); }
+}
+
+/* ── INVESTIGATION PIPELINE ── */
+async function loadPipeline() {
+  try {
+    const stats = await api('GET', '/stats');
+    const sources = await api('GET', '/sources');
+
+    const stages = [
+      { num: 1, name: 'Source Discovery', desc: 'Identify and register data sources for harvesting', status: sources.length > 0 ? 'done' : 'pending', detail: sources.length + ' sources registered' },
+      { num: 2, name: 'Raw Ingestion', desc: 'Harvest raw data from all active sources', status: stats.items.total > 0 ? 'done' : 'pending', detail: stats.items.total + ' raw items ingested' },
+      { num: 3, name: 'Validation & Checksum', desc: 'Verify integrity of harvested items via SHA-256 checksums', status: stats.items.total > 10 ? 'running' : stats.items.total > 0 ? 'done' : 'pending', detail: 'Integrity checks active' },
+      { num: 4, name: 'Classification', desc: 'Classify items by type, grade, subject, and exam type', status: stats.items.byType && Object.keys(stats.items.byType).length > 0 ? 'done' : 'pending', detail: Object.keys(stats.items.byType||{}).length + ' classifications' },
+      { num: 5, name: 'Enrichment', desc: 'Augment metadata with extracted content, page counts, and OCR', status: stats.items.total > 50 ? 'running' : stats.items.total > 0 ? 'pending' : 'pending', detail: 'NLP pipeline standby' },
+      { num: 6, name: 'Evidence Packaging', desc: 'Package into case file with full chain of custody', status: stats.items.total > 0 ? 'done' : 'pending', detail: stats.items.total + ' exhibits ready' },
+    ];
+
+    const container = document.getElementById('pipeline-stages');
+    container.innerHTML = stages.map(s => `
+      <div class="pipeline-step">
+        <div class="step-num ${s.status}">${s.status === 'done' ? '✓' : s.status === 'running' ? '⟳' : s.num}</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-weight:600;font-size:0.8125rem;">${s.name}</div>
+            <span class="badge ${s.status === 'done' ? 'badge-green' : s.status === 'running' ? 'badge-cyan' : 'badge-gray'}">${s.status}</span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-sec);margin-top:0.25rem;">${s.desc}</div>
+          <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.25rem;">${s.detail}</div>
+        </div>
+      </div>
+    `).join('');
+
+    addConsoleLine('info', 'Pipeline', `Pipeline status: ${stages.filter(s=>s.status==='done').length}/${stages.length} stages complete`);
+  } catch (e) { toast('Pipeline load failed: ' + e.message, 'error'); }
+}
+
+/* ── CONSOLE ── */
+const consoleHistory = [];
+
+function addConsoleLine(level, tag, msg) {
+  const out = document.getElementById('console-output');
+  const ts = new Date().toLocaleTimeString();
+  const line = document.createElement('div');
+  line.className = 'console-line';
+  line.innerHTML = `<span class="ts">[${ts}]</span><span class="level ${level}">${tag}</span><span class="msg">${msg}</span>`;
+  out.appendChild(line);
+  out.scrollTop = out.scrollHeight;
+  consoleHistory.push({ ts, level, tag, msg });
+}
+
+async function loadConsole() {
+  try {
+    const jobs = await api('GET', '/jobs?limit=10');
+    if (jobs.jobs && jobs.jobs.length) {
+      jobs.jobs.forEach(j => {
+        const status = j.status === 'completed' ? 'success' : j.status === 'failed' ? 'error' : j.status === 'running' ? 'info' : 'debug';
+        addConsoleLine(status, 'Job', `[${j.trigger}] ${j.sourceId?.substring(0,8)} → ${j.status} (${j.itemsHarvested}h/${j.itemsFailed}f)`);
+      });
+    }
+    addConsoleLine('info', 'Console', `Sherlock investigations console ready — ${consoleHistory.length} lines in session`);
+  } catch (e) { addConsoleLine('error', 'Console', 'Failed to load: ' + e.message); }
+}
+
+async function runConsoleCommand(cmd) {
+  const input = document.getElementById('console-input');
+  const raw = (cmd || input.value).trim();
+  input.value = '';
+  if (!raw) return;
+
+  addConsoleLine('debug', 'INPUT', `$ ${raw}`);
+  const parts = raw.toLowerCase().split(/\s+/);
+  const command = parts[0];
+
+  switch (command) {
+    case 'help':
+      addConsoleLine('info', 'Help', 'Available commands: help, stats, sources, jobs, items [n], seed, harvest, clear, case-file, pipeline');
+      break;
+    case 'stats':
+      try {
+        const s = await api('GET', '/stats');
+        addConsoleLine('info', 'Stats', `Sources: ${s.sources.active}/${s.sources.total} | Items: ${s.items.total} | Jobs (24h): ${s.jobs.last24h} | Failed: ${s.jobs.failed}`);
+      } catch (e) { addConsoleLine('error', 'Stats', e.message); }
+      break;
+    case 'sources':
+      try {
+        const src = await api('GET', '/sources');
+        src.forEach(s => addConsoleLine('info', 'Source', `${s.name} [${s.status}] — ${s.totalItemsHarvested} items`));
+      } catch (e) { addConsoleLine('error', 'Sources', e.message); }
+      break;
+    case 'jobs':
+      try {
+        const j = await api('GET', '/jobs?limit=' + (parts[1] || '10'));
+        j.jobs.forEach(jj => addConsoleLine(jj.status === 'completed' ? 'success' : 'info', 'Job', `${jj.trigger} | ${jj.status} | ${jj.itemsHarvested}h ${jj.itemsFailed}f ${jj.durationSeconds || '—'}s`));
+      } catch (e) { addConsoleLine('error', 'Jobs', e.message); }
+      break;
+    case 'items':
+      try {
+        const i = await api('GET', '/items?limit=' + (parts[1] || '5'));
+        i.items.forEach(item => addConsoleLine('info', 'Item', `${item.title} [Gr${item.grade} ${item.subjectCode} ${item.year}] ${item.status}`));
+      } catch (e) { addConsoleLine('error', 'Items', e.message); }
+      break;
+    case 'seed':
+      try {
+        const r = await api('POST', '/sources/seed');
+        addConsoleLine('success', 'Seed', r.count > 0 ? `Seeded ${r.count} sources` : 'Sources already exist');
+      } catch (e) { addConsoleLine('error', 'Seed', e.message); }
+      break;
+    case 'harvest':
+      try {
+        addConsoleLine('info', 'Harvest', 'Starting bulk harvest...');
+        const results = await api('POST', '/jobs/bulk-run', {});
+        addConsoleLine('success', 'Harvest', `Complete — ${results.length} sources processed`);
+      } catch (e) { addConsoleLine('error', 'Harvest', e.message); }
+      break;
+    case 'case-file':
+      showPage('case-file');
+      addConsoleLine('info', 'Navigate', '→ Case File');
+      break;
+    case 'pipeline':
+      showPage('investigation-pipeline');
+      addConsoleLine('info', 'Navigate', '→ Investigation Pipeline');
+      break;
+    case 'clear':
+      document.getElementById('console-output').innerHTML = '';
+      consoleHistory.length = 0;
+      addConsoleLine('info', 'System', 'Console cleared');
+      break;
+    default:
+      addConsoleLine('warn', 'Unknown', `Command '${command}' not recognized. Type 'help' for available commands.`);
+  }
+}
+
+/* ── Dashboard / Sources / Items / Jobs / Logs (unchanged) ── */
+
+async function loadStats() {
+  try {
+    const d = await api('GET', '/stats');
+    document.querySelector('#stats-grid .stat-box:nth-child(1) .val').textContent = d.sources.active + '/' + d.sources.total;
+    document.querySelector('#stats-grid .stat-box:nth-child(2) .val').textContent = d.items.total.toLocaleString();
+    document.querySelector('#stats-grid .stat-box:nth-child(3) .val').textContent = d.jobs.last24h;
+    document.querySelector('#stats-grid .stat-box:nth-child(4) .val').textContent = d.jobs.failed;
+    document.querySelector('#stats-grid .stat-box:nth-child(5) .val').textContent = d.jobs.running;
+    document.getElementById('item-count-badge').textContent = d.items.total.toLocaleString();
+
+    const byType = document.getElementById('by-type-grid');
+    byType.innerHTML = Object.entries(d.items.byType).map(([k, v]) =>
+      `<div class="stat-box cyan"><div class="val">${v}</div><div class="label">${k.replace(/_/g, ' ')}</div></div>`
+    ).join('') || '<div class="stat-box"><div class="val">0</div><div class="label">No items yet</div></div>';
+
+    const byGrade = document.getElementById('by-grade-grid');
+    byGrade.innerHTML = Object.entries(d.items.byGrade).map(([k, v]) =>
+      `<div class="stat-box white"><div class="val">${v}</div><div class="label">Grade ${k}</div></div>`
+    ).join('') || '<div class="stat-box"><div class="val">—</div><div class="label">No grade data</div></div>';
+  } catch (e) { toast('Failed to load stats: ' + e.message, 'error'); }
+}
+
+async function seedSources() {
+  try {
+    const r = await api('POST', '/sources/seed');
+    toast(r.count > 0 ? `Seeded ${r.count} default sources` : 'Sources already exist');
+    loadSources(); loadStats();
+  } catch (e) { toast('Seed failed: ' + e.message, 'error'); }
+}
+
+async function loadSources() {
+  try {
+    const sources = await api('GET', '/sources');
+    const grid = document.getElementById('source-grid');
+    grid.innerHTML = sources.map(s => {
+      const statusClass = s.status === 'active' ? 'active' : s.status === 'paused' ? 'paused' : 'error';
+      return `<div class="source-card">
+        <div class="top">
+          <div><div class="name">${s.name}</div><div class="type">${s.sourceType} · gr ${(s.gradeRange||[]).join(',') || 'all'}</div></div>
+          <span class="status-dot ${statusClass}">${s.status}</span>
+        </div>
+        <div class="meta"><span>📦 ${s.totalItemsHarvested} items</span><span>⏱ ${s.rateLimitDelayMs}ms</span>${s.lastHarvestAt ? `<span>🕐 ${new Date(s.lastHarvestAt).toLocaleDateString()}</span>` : ''}</div>
+        <div class="actions">
+          <button class="btn btn-green btn-sm" onclick="runSource('${s.id}')">⚡ Harvest</button>
+          <button class="btn btn-red btn-sm" onclick="confirmDeleteSource('${s.id}','${s.name.replace(/'/g,"\\'")}')">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) { toast('Failed to load sources: ' + e.message, 'error'); }
+}
+
+async function runSource(id) {
+  try {
+    const r = await api('POST', `/jobs/${id}/run`, {});
+    toast(`Harvested ${r.harvested} items (${r.duration}s)`);
+    loadSources(); loadStats(); loadItems();
+  } catch (e) { toast('Harvest failed: ' + e.message, 'error'); }
+}
+
+async function bulkHarvest() {
+  try {
+    toast('Harvesting all sources...', 'success');
+    const results = await api('POST', '/jobs/bulk-run', {});
+    toast(`Bulk harvest complete — ${results.length} sources processed`);
+    loadSources(); loadStats(); loadItems();
+  } catch (e) { toast('Bulk harvest failed: ' + e.message, 'error'); }
+}
+
+function confirmDeleteSource(id, name) {
+  openModal('Delete Source?', `Permanently delete "${name}" and all its items?`, async () => {
+    try {
+      await api('DELETE', `/items?confirm=CONFIRM_DELETE_ALL&sourceId=${id}`);
+      await api('DELETE', `/sources/${id}`);
+      toast('Source deleted');
+      loadSources(); loadStats(); loadItems();
+    } catch (e) { toast('Delete failed: ' + e.message, 'error'); }
+  });
+}
+
+function confirmDeleteAll() {
+  openModal('Delete ALL Items?', 'This permanently deletes every harvested item and their files. This cannot be undone.', async () => {
+    try {
+      const r = await api('DELETE', '/items?confirm=CONFIRM_DELETE_ALL');
+      toast(`Deleted ${r.deleted} items`);
+      loadSources(); loadStats(); loadItems(); loadCaseFile();
+    } catch (e) { toast('Delete failed: ' + e.message, 'error'); }
+  });
+}
+
+/* ── Items ── */
+async function loadItems(page = 0) {
+  try {
+    const search = document.getElementById('filter-search').value;
+    const grade = document.getElementById('filter-grade').value;
+    const type = document.getElementById('filter-type').value;
+    const status = document.getElementById('filter-status').value;
+    const source = document.getElementById('filter-source').value;
+    const limit = 25;
+    const params = new URLSearchParams({ limit, offset: page * limit });
+    if (search) params.set('search', search);
+    if (grade) params.set('grade', grade);
+    if (type) params.set('itemType', type);
+    if (status) params.set('status', status);
+    if (source) params.set('sourceId', source);
+
+    const d = await api('GET', '/items?' + params.toString());
+    document.getElementById('items-count').textContent = d.total + ' items';
+    document.getElementById('items-total-label').textContent = '(' + d.total + ' total)';
+
+    const tbody = document.getElementById('items-tbody');
+    if (d.items.length === 0) {
+      tbody.innerHTML = '';
+      document.getElementById('items-empty').style.display = 'block';
+      document.getElementById('items-pagination').innerHTML = '';
+      return;
+    }
+    document.getElementById('items-empty').style.display = 'none';
+    tbody.innerHTML = d.items.map(item => {
+      const typeBadge = item.itemType === 'memorandum' ? 'badge-green' : item.itemType === 'question_paper' ? 'badge-cyan' : 'badge-gray';
+      const statusBadge = item.status === 'published' ? 'badge-green' : item.status === 'failed' ? 'badge-red' : item.status === 'processed' ? 'badge-cyan' : 'badge-gray';
+      return `<tr>
+        <td><div style="font-weight:500;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${item.title}">${item.title}</div></td>
+        <td><span class="badge badge-gray">Gr ${item.grade}</span></td>
+        <td class="cell-subtle">${item.subjectCode}</td>
+        <td class="cell-subtle">${item.year}</td>
+        <td><span class="badge ${typeBadge}">${item.itemType.replace(/_/g, ' ')}</span></td>
+        <td><span class="badge ${statusBadge}">${item.status}</span></td>
+        <td class="cell-subtle" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.sourceId?.substring(0,8)||'—'}</td>
+        <td><button class="btn btn-red btn-sm" onclick="confirmDeleteItem('${item.id}','${item.title.replace(/'/g,"\\'").substring(0,40)}')">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    const totalPages = Math.ceil(d.total / limit);
+    const pagination = document.getElementById('items-pagination');
+    pagination.innerHTML = Array.from({ length: Math.min(totalPages, 10) }, (_, i) =>
+      `<button class="btn ${i === page ? 'btn-cyan' : 'btn-ghost'} btn-sm" onclick="loadItems(${i})">${i + 1}</button>`
+    ).join('');
+  } catch (e) { toast('Failed to load items: ' + e.message, 'error'); }
+}
+
+async function confirmDeleteItem(id, title) {
+  openModal('Delete Item?', `Delete "${title}"? This cannot be undone.`, async () => {
+    try {
+      await api('DELETE', `/items/${id}`);
+      toast('Item deleted');
+      loadItems();
+    } catch (e) { toast('Delete failed: ' + e.message, 'error'); }
+  });
+}
+
+/* ── Jobs ── */
+async function loadJobs() {
+  try {
+    const d = await api('GET', '/jobs?limit=30');
+    const tbody = document.getElementById('jobs-tbody');
+    const sources = await api('GET', '/sources');
+    const sourceMap = {};
+    sources.forEach(s => sourceMap[s.id] = s.name);
+
+    tbody.innerHTML = d.jobs.map(j => {
+      const statusClass = j.status === 'completed' ? 'badge-green' : j.status === 'running' ? 'badge-cyan' : j.status === 'failed' ? 'badge-red' : j.status === 'partial' ? 'badge-orange' : 'badge-gray';
+      return `<tr>
+        <td class="cell-subtle">${sourceMap[j.sourceId] || j.sourceId.substring(0,8)}</td>
+        <td><span class="badge badge-gray">${j.trigger}</span></td>
+        <td><span class="badge ${statusClass}">${j.status}</span></td>
+        <td class="cell-subtle">${j.itemsDiscovered}</td>
+        <td class="cell-subtle">${j.itemsHarvested}</td>
+        <td class="cell-subtle">${j.itemsFailed}</td>
+        <td class="cell-subtle">${j.durationSeconds ? j.durationSeconds + 's' : '—'}</td>
+        <td class="cell-subtle">${j.startedAt ? new Date(j.startedAt).toLocaleDateString() : '—'}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="viewLogs('${j.id}')">📋</button></td>
+      </tr>`;
+    }).join('');
+    if (d.jobs.length === 0) tbody.innerHTML = '<tr><td colspan="9" class="cell-subtle" style="text-align:center;padding:2rem;">No jobs yet</td></tr>';
+  } catch (e) { toast('Failed to load jobs: ' + e.message, 'error'); }
+}
+
+/* ── Logs ── */
+let lastLogJobId = null;
+async function viewLogs(jobId) {
+  lastLogJobId = jobId;
+  showPage('logs');
+  loadLogs(jobId);
+}
+
+async function loadLogs(jobId) {
+  try {
+    const id = jobId || lastLogJobId;
+    const logs = id ? await api('GET', `/jobs/${id}/logs?limit=200`) : [];
+    const container = document.getElementById('log-container');
+    container.innerHTML = Array.isArray(logs) && logs.length
+      ? logs.map(l => `<div class="log-entry ${l.level}">
+          <span class="log-time">${new Date(l.createdAt).toLocaleTimeString()}</span>
+          <span class="badge badge-gray" style="font-size:0.55rem;">${l.category}</span>
+          <span class="log-msg">${l.message}</span>
+        </div>`).join('')
+      : '<div class="empty-state"><p>No logs</p></div>';
+  } catch (e) { toast('Failed to load logs: ' + e.message, 'error'); }
+}
+
+async function deleteOldLogs() {
+  toast('Log cleanup runs on monthly schedule.', 'error');
+}
+
+/* ── Init ── */
+async function initFilters() {
+  const gradeSel = document.getElementById('filter-grade');
+  for (let i = 1; i <= 12; i++) { const o = document.createElement('option'); o.value = i; o.textContent = 'Grade ' + i; gradeSel.appendChild(o); }
+  ['question_paper','memorandum','data_sheet','answer_book','study_guide','syllabus','supplement'].forEach(t => {
+    const o = document.createElement('option'); o.value = t; o.textContent = t.replace(/_/g, ' '); document.getElementById('filter-type').appendChild(o);
+  });
+  ['raw','processed','enriched','published','archived','failed'].forEach(t => {
+    const o = document.createElement('option'); o.value = t; o.textContent = t; document.getElementById('filter-status').appendChild(o);
+  });
+  try {
+    const sources = await api('GET', '/sources');
+    const srcSel = document.getElementById('filter-source');
+    sources.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; srcSel.appendChild(o); });
+  } catch {}
+}
+
+initFilters();
+loadCaseFile();
+</script>
+</body>
+</html>

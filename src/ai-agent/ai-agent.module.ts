@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AiAgentController } from "./ai-agent.controller";
 import { AiAgentService } from "./ai-agent.service";
-import { ScrapedPaper } from "../scraper/universal-scraper.service";
+import { ScrapedPaper } from "../scraper/entities/scraped-paper.entity";
 import { HarvestedItem } from "../omni-harvest/entities/harvested-item.entity";
 
 @Module({
